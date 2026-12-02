@@ -41,6 +41,9 @@ class ListApps(BaseAction):
             error = connector.util._get_error_message_from_exception(e)
             return action_result.set_status(phantom.APP_ERROR, f"Error occurred while processing response from server. {error}")
 
+        if isinstance(result_data, dict):
+            result_data = [result_data]
+
         action_result.update_summary({consts.PAN_JSON_TOTAL_APPLICATIONS: len(result_data)})
 
         action_result.update_data(result_data)
