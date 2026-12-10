@@ -26,15 +26,15 @@ class BlockIp(BaseAction):
 
         ip_type = None
         name = None
-        tag = connector.get_container_id()
         block_ip = self._param[consts.PAN_JSON_IP]
         should_add_tag = self._param.get("should_add_tag", True)
-        connector.debug_print(f"should_add_tag: {should_add_tag}")
+        tag = connector.get_container_id() if should_add_tag else None
+        if should_add_tag and not tag:
+            connector.debug_print("Skipping address tag because no container ID is available")
 
         summary = {}
 
-        # Add the tag to the system: Make this optional
-        if should_add_tag:
+        if tag:
             connector.debug_print("Adding tag...")
             data = {
                 "type": "config",
@@ -73,10 +73,10 @@ class BlockIp(BaseAction):
             "key": connector.util._key,
             "xpath": address_xpath,
             "element": "{}{}".format(
-                consts.IP_ADDR_ELEM.format(ip_type=ip_type, ip=block_ip), consts.IP_ADDR_TAG_ELEM.format(tag=tag) if should_add_tag else ""
+                consts.IP_ADDR_ELEM.format(ip_type=ip_type, ip=block_ip), consts.IP_ADDR_TAG_ELEM.format(tag=tag) if tag else ""
             ),
         }
-        connector.debug_print(f"Updating address entry with data: {data}")
+        connector.debug_print("Updating address entry")
 
         status, response = connector.util._make_rest_call(data, action_result)
         summary.update({"link_tag_to_ip": response})
