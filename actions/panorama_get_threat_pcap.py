@@ -28,7 +28,6 @@ from phantom_common import paths
 import panorama_consts as consts
 from actions import BaseAction
 
-
 PCAP_MAGIC_NUMBERS = (
     b"\xd4\xc3\xb2\xa1",
     b"\xa1\xb2\xc3\xd4",
