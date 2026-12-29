@@ -30,7 +30,13 @@ from panorama_consts import (
 
 class CreateAddressGroup(BaseAction):
     def make_rest_call_helper(self, connector, xpath, element, action_result):
-        data = {"type": "config", "action": "set", "key": connector.util._key, "xpath": xpath, "element": element}
+        data = {
+            "type": "config",
+            "action": "set",
+            "key": connector.util._key,
+            "xpath": xpath,
+            "element": element,
+        }
 
         status, response = connector.util._make_rest_call(data, action_result)
         return status, response
@@ -51,7 +57,10 @@ class CreateAddressGroup(BaseAction):
                 del parameter[param]
 
         if description and len(description) > 1024:
-            return action_result.set_status(phantom.APP_ERROR, "The length of description is too long. It should not exceed 1024 characters.")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "The length of description is too long. It should not exceed 1024 characters.",
+            )
 
         device_grp = parameter[PAN_JSON_DEVICE_GRP]
         addresses_or_match_criteria = parameter.get("addresses_or_match_criteria")
@@ -59,17 +68,23 @@ class CreateAddressGroup(BaseAction):
         if parameter.get(PAN_JSON_ADD_GRP_DIS_OVER):
             if parameter.get(PAN_JSON_ADD_GRP_DIS_OVER).lower() not in ["yes", "no"]:
                 return action_result.set_status(
-                    phantom.APP_ERROR, "Please enter a valid value for 'disable-override' parameter from ['yes','no']"
+                    phantom.APP_ERROR,
+                    "Please enter a valid value for 'disable-override' parameter from ['yes','no']",
                 )
             else:
-                parameter[PAN_JSON_ADD_GRP_DIS_OVER] = parameter.get(PAN_JSON_ADD_GRP_DIS_OVER).lower()
+                parameter[PAN_JSON_ADD_GRP_DIS_OVER] = parameter.get(
+                    PAN_JSON_ADD_GRP_DIS_OVER
+                ).lower()
 
         if device_grp == "shared" and parameter.get(PAN_JSON_ADD_GRP_DIS_OVER):
             del parameter[PAN_JSON_ADD_GRP_DIS_OVER]
 
         if parameter.get(PAN_JSON_ADD_GRP_TYPE):
             if parameter.get(PAN_JSON_ADD_GRP_TYPE).lower() not in ADD_GRP_TYPE_VAL_LIST:
-                return action_result.set_status(phantom.APP_ERROR, "Please enter a valid value for 'type' field as 'static' or 'dynamic'")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Please enter a valid value for 'type' field as 'static' or 'dynamic'",
+                )
             else:
                 parameter[PAN_JSON_ADD_GRP_TYPE] = parameter.get(PAN_JSON_ADD_GRP_TYPE).lower()
 
@@ -82,41 +97,60 @@ class CreateAddressGroup(BaseAction):
                                             hence please provide input for both or none.",
             )
 
-        check_status, add_grp_present = connector.util._does_address_group_exist(parameter, action_result)
+        check_status, add_grp_present = connector.util._does_address_group_exist(
+            parameter, action_result
+        )
 
         if phantom.is_fail(check_status):
             return action_result.set_status(
                 phantom.APP_ERROR,
-                PAN_ERROR_MESSAGE.format("checking for an existing address group", action_result.get_message()),
+                PAN_ERROR_MESSAGE.format(
+                    "checking for an existing address group", action_result.get_message()
+                ),
             )
 
         if add_grp_present and connector.get_action_identifier() != "modify_address_group":
-            return action_result.set_status(phantom.APP_ERROR, "An address group with this name already exists. Please use another name.")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "An address group with this name already exists. Please use another name.",
+            )
 
         elif not add_grp_present and connector.get_action_identifier() == "modify_address_group":
-            return action_result.set_status(phantom.APP_ERROR, "This address group is not present. Please enter a valid address group name.")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "This address group is not present. Please enter a valid address group name.",
+            )
         element = connector.util._get_action_element(parameter)
         xpath = f"{ADDR_GRP_XPATH.format(config_xpath=connector.util._get_config_xpath(parameter), ip_group_name=parameter['name'])}"
         if parameter.get("tag"):
             tags = [value.strip() for value in parameter.get("tag").split(",") if value.strip()]
             if tags:
-                status, tag_element_string = connector.util._create_tag(connector, action_result, parameter, tags)
+                status, tag_element_string = connector.util._create_tag(
+                    connector, action_result, parameter, tags
+                )
                 message = action_result.get_message()
                 if phantom.is_fail(status):
                     return action_result.set_status(
-                        phantom.APP_ERROR, PAN_ERROR_MESSAGE.format("Error occurred while creating the tags: ", message)
+                        phantom.APP_ERROR,
+                        PAN_ERROR_MESSAGE.format(
+                            "Error occurred while creating the tags: ", message
+                        ),
                     )
                 element += tag_element_string
 
         if parameter.get(PAN_JSON_ADD_GRP_TYPE):
             if parameter.get(PAN_JSON_ADD_GRP_TYPE).lower() == "dynamic":
                 status, temp_element = connector.util._element_prep(
-                    param_name="dynamic", param_val=parameter["addresses_or_match_criteria"], member=False
+                    param_name="dynamic",
+                    param_val=parameter["addresses_or_match_criteria"],
+                    member=False,
                 )
                 element += temp_element
             if parameter.get(PAN_JSON_ADD_GRP_TYPE).lower() == "static":
                 status, temp_element = connector.util._element_prep(
-                    param_name="static", param_val=parameter.get("addresses_or_match_criteria"), member=True
+                    param_name="static",
+                    param_val=parameter.get("addresses_or_match_criteria"),
+                    member=True,
                 )
                 element += temp_element
 
@@ -124,7 +158,9 @@ class CreateAddressGroup(BaseAction):
         message = action_result.get_message()
 
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, PAN_ERROR_MESSAGE.format("creating address group: ", {message}))
+            return action_result.set_status(
+                phantom.APP_ERROR, PAN_ERROR_MESSAGE.format("creating address group: ", {message})
+            )
 
         if parameter["should_commit_changes"]:
             status = connector.util._commit_and_commit_all(parameter, action_result)

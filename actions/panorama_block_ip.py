@@ -40,8 +40,12 @@ class BlockIp(BaseAction):
                 "type": "config",
                 "action": "set",
                 "key": connector.util._key,
-                "xpath": consts.TAG_XPATH.format(config_xpath=connector.util._get_config_xpath(self._param)),
-                "element": consts.TAG_ELEM.format(tag=tag, tag_comment=consts.TAG_CONTAINER_COMMENT, tag_color=consts.TAG_COLOR),
+                "xpath": consts.TAG_XPATH.format(
+                    config_xpath=connector.util._get_config_xpath(self._param)
+                ),
+                "element": consts.TAG_ELEM.format(
+                    tag=tag, tag_comment=consts.TAG_CONTAINER_COMMENT, tag_color=consts.TAG_COLOR
+                ),
             }
 
             status, response = connector.util._make_rest_call(data, action_result)
@@ -62,18 +66,24 @@ class BlockIp(BaseAction):
         elif phantom.is_hostname(block_ip):
             ip_type = "fqdn"
         else:
-            return (action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_INVALID_IP_FORMAT), name)
+            return (
+                action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_INVALID_IP_FORMAT),
+                name,
+            )
 
         name = connector.util._get_addr_name(block_ip)
 
-        address_xpath = consts.IP_ADDR_XPATH.format(config_xpath=connector.util._get_config_xpath(self._param), ip_addr_name=name)
+        address_xpath = consts.IP_ADDR_XPATH.format(
+            config_xpath=connector.util._get_config_xpath(self._param), ip_addr_name=name
+        )
         data = {
             "type": "config",
             "action": "set",
             "key": connector.util._key,
             "xpath": address_xpath,
             "element": "{}{}".format(
-                consts.IP_ADDR_ELEM.format(ip_type=ip_type, ip=block_ip), consts.IP_ADDR_TAG_ELEM.format(tag=tag) if tag else ""
+                consts.IP_ADDR_ELEM.format(ip_type=ip_type, ip=block_ip),
+                consts.IP_ADDR_TAG_ELEM.format(tag=tag) if tag else "",
             ),
         }
         connector.debug_print("Updating address entry")
@@ -98,17 +108,26 @@ class BlockIp(BaseAction):
         connector.debug_print("Adding the IP Group")
 
         # Check where the IP should go
-        use_source = self._param.get(consts.PAN_JSON_SOURCE_ADDRESS, consts.PAN_DEFAULT_SOURCE_ADDRESS)
+        use_source = self._param.get(
+            consts.PAN_JSON_SOURCE_ADDRESS, consts.PAN_DEFAULT_SOURCE_ADDRESS
+        )
 
         status, addr_name = self._add_address_entry(connector, action_result)
 
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("blocking ip", action_result.get_message()))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format("blocking ip", action_result.get_message()),
+            )
 
         if use_source:
-            block_ip_grp = consts.BLOCK_IP_GROUP_NAME_SRC.format(device_group=self._param[consts.PAN_JSON_DEVICE_GRP])
+            block_ip_grp = consts.BLOCK_IP_GROUP_NAME_SRC.format(
+                device_group=self._param[consts.PAN_JSON_DEVICE_GRP]
+            )
         else:
-            block_ip_grp = consts.BLOCK_IP_GROUP_NAME.format(device_group=self._param[consts.PAN_JSON_DEVICE_GRP])
+            block_ip_grp = consts.BLOCK_IP_GROUP_NAME.format(
+                device_group=self._param[consts.PAN_JSON_DEVICE_GRP]
+            )
 
         ip_group_name = block_ip_grp
         ip_group_name = ip_group_name[: consts.MAX_NODE_NAME_LEN].strip()
@@ -118,20 +137,30 @@ class BlockIp(BaseAction):
             "type": "config",
             "action": "set",
             "key": connector.util._key,
-            "xpath": consts.ADDR_GRP_XPATH.format(config_xpath=connector.util._get_config_xpath(self._param), ip_group_name=ip_group_name),
+            "xpath": consts.ADDR_GRP_XPATH.format(
+                config_xpath=connector.util._get_config_xpath(self._param),
+                ip_group_name=ip_group_name,
+            ),
             "element": consts.ADDR_GRP_ELEM.format(addr_name=addr_name),
         }
 
         status, response = connector.util._make_rest_call(data, action_result)
         action_result.update_summary({"add_ip_to_address_group": response})
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("blocking ip", action_result.get_message()))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format("blocking ip", action_result.get_message()),
+            )
 
         message = action_result.get_message()
 
         if self._param.get("policy_name", ""):
             status = connector.util._update_security_policy(
-                self._param, consts.SEC_POL_IP_TYPE, action_result, ip_group_name, use_source=use_source
+                self._param,
+                consts.SEC_POL_IP_TYPE,
+                action_result,
+                ip_group_name,
+                use_source=use_source,
             )
             if phantom.is_fail(status):
                 return action_result.get_status()

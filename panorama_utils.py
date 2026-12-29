@@ -77,7 +77,9 @@ class PanoramaUtils:
                 elif len(e.args) == 1:
                     error_msg = e.args[0]
         except Exception as e:
-            self._connector.error_print(f"Error occurred while fetching exception information. Details: {e!s}")
+            self._connector.error_print(
+                f"Error occurred while fetching exception information. Details: {e!s}"
+            )
 
         if not error_code:
             error_text = f"Error message: {error_msg}"
@@ -101,7 +103,10 @@ class PanoramaUtils:
         status, _ = self._make_rest_call(data, action_result)
         if phantom.is_fail(status):
             return action_result.set_status(
-                phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format(self._connector.get_action_identifier(), action_result.get_message())
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format(
+                    self._connector.get_action_identifier(), action_result.get_message()
+                ),
             )
 
         result_data = action_result.get_data()
@@ -139,13 +144,18 @@ class PanoramaUtils:
             )
 
         if not re.search(regex, string_to_validate):
-            return action_result.set_status(phantom.APP_ERROR, consts.VALIDATE_STRING_ERROR_MESSAGE.format(param_name=param_name))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                consts.VALIDATE_STRING_ERROR_MESSAGE.format(param_name=param_name),
+            )
         return phantom.APP_SUCCESS
 
     def _validate_xpath_text(self, action_result, value, param_name):
         """Reject characters that can terminate an XPath 1.0 string literal."""
         if "'" in value or any(ord(character) < 32 for character in value):
-            return action_result.set_status(phantom.APP_ERROR, f"Invalid character in the {param_name} parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Invalid character in the {param_name} parameter"
+            )
         return phantom.APP_SUCCESS
 
     def _normalize_idn_url(self, url):
@@ -172,13 +182,18 @@ class PanoramaUtils:
 
         try:
             normalized_labels = [
-                idna.encode(label, uts46=True).decode("ascii") if label and not label.isascii() else label for label in host_text.split(".")
+                idna.encode(label, uts46=True).decode("ascii")
+                if label and not label.isascii()
+                else label
+                for label in host_text.split(".")
             ]
         except idna.IDNAError as e:
             raise ValueError("The URL hostname is not a valid internationalized domain name") from e
 
         normalized_host = ".".join(normalized_labels)
-        normalized = urllib.parse.urlunsplit(parsed._replace(netloc=f"{prefix}{normalized_host}{port_suffix}"))
+        normalized = urllib.parse.urlunsplit(
+            parsed._replace(netloc=f"{prefix}{normalized_host}{port_suffix}")
+        )
         if not has_scheme and not has_authority_prefix:
             return normalized.removeprefix("//")
         return normalized
@@ -198,7 +213,9 @@ class PanoramaUtils:
         if device_entry_name:
             formatted_device_entry_name = f"[@name='{device_entry_name}']"
 
-        return consts.DEVICE_GRP_XPATH.format(formatted_device_entry_name=formatted_device_entry_name, device_group=device_group)
+        return consts.DEVICE_GRP_XPATH.format(
+            formatted_device_entry_name=formatted_device_entry_name, device_group=device_group
+        )
 
     def _make_rest_call(self, data, action_result, reauth_attempted=False):
         """This function is used to make the REST call.
@@ -223,7 +240,11 @@ class PanoramaUtils:
         except Exception as e:
             self._connector.debug_print(consts.PAN_ERROR_DEVICE_CONNECTIVITY, e)
             return (
-                action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_DEVICE_CONNECTIVITY, self._get_error_message_from_exception(e)),
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    consts.PAN_ERROR_DEVICE_CONNECTIVITY,
+                    self._get_error_message_from_exception(e),
+                ),
                 e,
             )
 
@@ -252,7 +273,10 @@ class PanoramaUtils:
             self._connector.save_progress(consts.PAN_ERROR_UNABLE_TO_PARSE_REPLY)
             return (
                 action_result.set_status(
-                    phantom.APP_ERROR, consts.PAN_ERROR_UNABLE_TO_PARSE_REPLY.format(error=self._get_error_message_from_exception(e))
+                    phantom.APP_ERROR,
+                    consts.PAN_ERROR_UNABLE_TO_PARSE_REPLY.format(
+                        error=self._get_error_message_from_exception(e)
+                    ),
                 ),
                 None,
             )
@@ -275,10 +299,18 @@ class PanoramaUtils:
             return action_result.set_status(phantom.APP_ERROR, str(e))
         block_url = xml.sax.saxutils.escape(block_url, {'"': "&quot;", "'": "&apos;"})
 
-        xpath = consts.URL_CATEGORY_XPATH.format(config_xpath=self._get_config_xpath(param), url_profile_name=url_prof_name)
+        xpath = consts.URL_CATEGORY_XPATH.format(
+            config_xpath=self._get_config_xpath(param), url_profile_name=url_prof_name
+        )
         element = consts.URL_CATEGORY_ELEM.format(url=block_url)
 
-        data = {"type": "config", "action": "set", "key": self._key, "xpath": xpath, "element": element}
+        data = {
+            "type": "config",
+            "action": "set",
+            "key": self._key,
+            "xpath": xpath,
+            "element": element,
+        }
 
         status, response = self._make_rest_call(data, action_result)
         action_result.update_summary({"add_url_to_url_category": response})
@@ -311,7 +343,11 @@ class PanoramaUtils:
             )
         except Exception as e:
             self._connector.debug_print(consts.PAN_ERROR_DEVICE_CONNECTIVITY)
-            return action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_DEVICE_CONNECTIVITY, self._get_error_message_from_exception(e))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_DEVICE_CONNECTIVITY,
+                self._get_error_message_from_exception(e),
+            )
         self._connector.debug_print("Done making a rest call to generate key token")
 
         xml = response.text
@@ -321,7 +357,11 @@ class PanoramaUtils:
         try:
             response_dict = _safe_xml_to_dict(xml)
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_UNABLE_TO_PARSE_REPLY, self._get_error_message_from_exception(e))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_UNABLE_TO_PARSE_REPLY,
+                self._get_error_message_from_exception(e),
+            )
 
         response = response_dict.get("response")
 
@@ -376,12 +416,16 @@ class PanoramaUtils:
             try:
                 status_string = "{}{}".format(status_string, "\n".join(job["details"]["line"]))
             except Exception as e:
-                self._connector.debug_print("Parsing commit status dict", self._get_error_message_from_exception(e))
+                self._connector.debug_print(
+                    "Parsing commit status dict", self._get_error_message_from_exception(e)
+                )
 
             try:
                 status_string = "\n".join(job["warnings"]["line"])
             except Exception as e:
-                self._connector.debug_print(f"Failed to retrieve warning message from job. Reason: {e}")
+                self._connector.debug_print(
+                    f"Failed to retrieve warning message from job. Reason: {e}"
+                )
 
         action_result.append_to_message(f"\n{status_string}")
 
@@ -413,7 +457,9 @@ class PanoramaUtils:
         status, _ = self._make_rest_call(data, action_result)
 
         if phantom.is_fail(status):
-            self._connector.debug_print(f"Failed to commit Config changes. Reason: {action_result.get_message()}")
+            self._connector.debug_print(
+                f"Failed to commit Config changes. Reason: {action_result.get_message()}"
+            )
             return action_result.get_status()
 
         # Get the job id of the commit call from the result_data, also pop it since we don't need it
@@ -444,7 +490,11 @@ class PanoramaUtils:
         # Keep querying Job info until we find a Finished job
         # Update the action result with the finished job
         for _ in range(consts.PAN_JOB_POLL_MAX_COUNT):
-            data = {"type": "op", "key": self._key, "cmd": f"<show><jobs><id>{job_id}</id></jobs></show>"}
+            data = {
+                "type": "op",
+                "key": self._key,
+                "cmd": f"<show><jobs><id>{job_id}</id></jobs></show>",
+            }
 
             status_action_result = ActionResult()
 
@@ -472,16 +522,23 @@ class PanoramaUtils:
                     action_result.update_summary({"commit_config": {"finished_job": job}})
                     break
                 if job_status not in ("PEND", "ACT"):
-                    error_message = consts.PAN_ERROR_JOB_UNEXPECTED_STATUS.format(job_id=job_id, job_status=job_status)
+                    error_message = consts.PAN_ERROR_JOB_UNEXPECTED_STATUS.format(
+                        job_id=job_id, job_status=job_status
+                    )
                     self._connector.debug_print(error_message)
                     return action_result.set_status(phantom.APP_ERROR, error_message)
             except Exception as e:
                 self._connector.debug_print(f"Failed to find a finished job. Reason: {e}")
                 error = self._get_error_message_from_exception(e)
-                return action_result.set_status(phantom.APP_ERROR, f"Error occurred while processing response from server. {error}")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Error occurred while processing response from server. {error}",
+                )
 
             # send the % progress
-            self._connector.send_progress(consts.PAN_PROG_COMMIT_PROGRESS, progress=job.get("progress"))
+            self._connector.send_progress(
+                consts.PAN_PROG_COMMIT_PROGRESS, progress=job.get("progress")
+            )
 
             time.sleep(2)
         else:
@@ -507,7 +564,12 @@ class PanoramaUtils:
 
         device_groups = []
 
-        data = {"type": "config", "action": "get", "key": self._key, "xpath": "/config/devices/entry/device-group"}
+        data = {
+            "type": "config",
+            "action": "get",
+            "key": self._key,
+            "xpath": "/config/devices/entry/device-group",
+        }
 
         status, _ = self._make_rest_call(data, action_result)
 
@@ -518,7 +580,10 @@ class PanoramaUtils:
         result_data = action_result.get_data()
 
         if not result_data:
-            return (action_result.set_status(phantom.APP_ERROR, "Got empty list for device groups"), device_groups)
+            return (
+                action_result.set_status(phantom.APP_ERROR, "Got empty list for device groups"),
+                device_groups,
+            )
 
         self._connector.debug_print(f"Getting Device Groups config from {result_data}")
         device_groups_config = result_data.pop()
@@ -531,9 +596,13 @@ class PanoramaUtils:
         try:
             device_groups = device_groups_config["device-group"]["entry"]
         except Exception as e:
-            self._connector.debug_print(f"Failed to extracted device_groups from {device_groups_config}. Reason: {e}")
+            self._connector.debug_print(
+                f"Failed to extracted device_groups from {device_groups_config}. Reason: {e}"
+            )
             return (
-                action_result.set_status(phantom.APP_ERROR, "Unable to parse response for the device group listing"),
+                action_result.set_status(
+                    phantom.APP_ERROR, "Unable to parse response for the device group listing"
+                ),
                 self._get_error_message_from_exception(e),
             )
 
@@ -559,7 +628,10 @@ class PanoramaUtils:
                     "\n".join(commit_all_device_details["msg"]["warnings"]["line"]),
                 )
             except Exception as e:
-                self._connector.debug_print("Parsing commit all device details dict, ", self._get_error_message_from_exception(e))
+                self._connector.debug_print(
+                    "Parsing commit all device details dict, ",
+                    self._get_error_message_from_exception(e),
+                )
                 return "UNKNOWN"
 
     def _parse_device_group_job_response(self, job, action_result):
@@ -571,10 +643,14 @@ class PanoramaUtils:
         try:
             devices = job["devices"]["entry"]
         except TypeError as e:
-            self._connector.debug_print("Parsing commit all message, ", self._get_error_message_from_exception(e))
+            self._connector.debug_print(
+                "Parsing commit all message, ", self._get_error_message_from_exception(e)
+            )
             devices = []
         except Exception as e:
-            self._connector.debug_print("Parsing commit all message, ", self._get_error_message_from_exception(e))
+            self._connector.debug_print(
+                "Parsing commit all message, ", self._get_error_message_from_exception(e)
+            )
             devices = []
 
         if isinstance(devices, dict):
@@ -590,15 +666,22 @@ class PanoramaUtils:
                     device_group_status = phantom.APP_ERROR
 
                 device_status = "Device Name: {}, Result: {}, Details: {}".format(
-                    device["devicename"], device["result"], self._get_device_commit_details_string(device["details"])
+                    device["devicename"],
+                    device["result"],
+                    self._get_device_commit_details_string(device["details"]),
                 )
                 status_string = f"{status_string}<li>{device_status}</li>"
             except Exception as e:
-                self._connector.debug_print("Parsing commit all message for a single device, ", self._get_error_message_from_exception(e))
+                self._connector.debug_print(
+                    "Parsing commit all message for a single device, ",
+                    self._get_error_message_from_exception(e),
+                )
 
         status_string = f"{status_string}</ul>"
 
-        status_string = "Commit status for device group '{}':\n{}".format(job["dgname"], status_string)
+        status_string = "Commit status for device group '{}':\n{}".format(
+            job["dgname"], status_string
+        )
 
         return action_result.set_status(device_group_status, status_string)
 
@@ -607,7 +690,9 @@ class PanoramaUtils:
 
         we then query the Commit job until it's finished to update the given action result.
         """
-        self._connector.debug_print(f"Committing Config changes for the device group '{device_group}'")
+        self._connector.debug_print(
+            f"Committing Config changes for the device group '{device_group}'"
+        )
 
         cmd = f'<commit-all><shared-policy><device-group><entry name="{device_group}"/></device-group></shared-policy></commit-all>'
 
@@ -618,14 +703,18 @@ class PanoramaUtils:
         status, _ = self._make_rest_call(data, rest_call_action_result)
 
         if phantom.is_fail(status):
-            return action_result.set_status(rest_call_action_result.get_status(), rest_call_action_result.get_message())
+            return action_result.set_status(
+                rest_call_action_result.get_status(), rest_call_action_result.get_message()
+            )
 
         # Get the job id of the commit call from the result_data, also pop it since we don't need it
         # to be in the action result
         result_data = rest_call_action_result.get_data()
 
         if len(result_data) == 0:
-            return action_result.set_status(rest_call_action_result.get_status(), rest_call_action_result.get_message())
+            return action_result.set_status(
+                rest_call_action_result.get_status(), rest_call_action_result.get_message()
+            )
 
         # We want to process the response from the Commit request we've just done
         # https://docs.paloaltonetworks.com/pan-os/9-0/pan-os-panorama-api/pan-os-xml-api-request-types/commit-configuration-api/commit.html#id4e36ab51-cce0-4bd1-8953-2413189ab1c6
@@ -645,7 +734,11 @@ class PanoramaUtils:
         self._connector.debug_print("commit job id: ", job_id)
 
         for _ in range(consts.PAN_JOB_POLL_MAX_COUNT):
-            data = {"type": "op", "key": self._key, "cmd": f"<show><jobs><id>{job_id}</id></jobs></show>"}
+            data = {
+                "type": "op",
+                "key": self._key,
+                "cmd": f"<show><jobs><id>{job_id}</id></jobs></show>",
+            }
 
             status_action_result = ActionResult()
 
@@ -673,15 +766,22 @@ class PanoramaUtils:
                     action_result.update_summary({"commit_device_group": {"finished_job": job}})
                     break
                 if job_status not in ("PEND", "ACT"):
-                    error_message = consts.PAN_ERROR_JOB_UNEXPECTED_STATUS.format(job_id=job_id, job_status=job_status)
+                    error_message = consts.PAN_ERROR_JOB_UNEXPECTED_STATUS.format(
+                        job_id=job_id, job_status=job_status
+                    )
                     self._connector.debug_print(error_message)
                     return action_result.set_status(phantom.APP_ERROR, error_message)
             except Exception as e:
                 error = self._get_error_message_from_exception(e)
-                return action_result.set_status(phantom.APP_ERROR, f"Error occurred while processing response from server. {error}")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Error occurred while processing response from server. {error}",
+                )
 
             # send the % progress
-            self._connector.send_progress(consts.PAN_PROG_COMMIT_PROGRESS, progress=job.get("progress"))
+            self._connector.send_progress(
+                consts.PAN_PROG_COMMIT_PROGRESS, progress=job.get("progress")
+            )
 
             time.sleep(2)
         else:
@@ -689,7 +789,9 @@ class PanoramaUtils:
             self._connector.debug_print(error_message)
             return action_result.set_status(phantom.APP_ERROR, error_message)
 
-        self._connector.debug_print(f"Done committing Config changes for the device group '{device_group}'")
+        self._connector.debug_print(
+            f"Done committing Config changes for the device group '{device_group}'"
+        )
 
         return action_result.get_status()
 
@@ -750,7 +852,10 @@ class PanoramaUtils:
         action_result.update_summary(
             {
                 "commit_device_groups": [
-                    dev_grp_ar.get_summary().get("commit_device_group", {"error": dev_grp_ar.get_message()}) for dev_grp_ar in dev_groups_ar
+                    dev_grp_ar.get_summary().get(
+                        "commit_device_group", {"error": dev_grp_ar.get_message()}
+                    )
+                    for dev_grp_ar in dev_groups_ar
                 ]
             }
         )
@@ -769,7 +874,9 @@ class PanoramaUtils:
         except Exception as e:
             return (
                 action_result.set_status(
-                    phantom.APP_ERROR, "Unable to create xpath to the security policies", self._get_error_message_from_exception(e)
+                    phantom.APP_ERROR,
+                    "Unable to create xpath to the security policies",
+                    self._get_error_message_from_exception(e),
                 ),
                 None,
             )
@@ -798,7 +905,9 @@ class PanoramaUtils:
         self._connector.debug_print(f"Check if policy exists for xpath: {rules_xpath}")
 
         if phantom.is_fail(status):
-            self._connector.debug_print(f"No Policy rule for xpath {rules_xpath}. Reason: {action_result.get_message()}")
+            self._connector.debug_print(
+                f"No Policy rule for xpath {rules_xpath}. Reason: {action_result.get_message()}"
+            )
             return action_result.get_status(), None
 
         # Get the data, if the policy existed, we will have some data
@@ -885,7 +994,9 @@ class PanoramaUtils:
         data_start = len(action_result.get_data())
         status, _ = self._make_rest_call(data, action_result)
         if phantom.is_fail(status):
-            self._connector.debug_print(f"Error occurred fetching address group. Error - {action_result.get_message()}")
+            self._connector.debug_print(
+                f"Error occurred fetching address group. Error - {action_result.get_message()}"
+            )
             return action_result.get_status(), None
 
         return self._parse_existence_result(action_result, data_start, "address group")
@@ -913,7 +1024,9 @@ class PanoramaUtils:
         data_start = len(action_result.get_data())
         status, _ = self._make_rest_call(data, action_result)
         if phantom.is_fail(status):
-            self._connector.debug_print(f"Error occur while checking the existence of address. Error - {action_result.get_message()}")
+            self._connector.debug_print(
+                f"Error occur while checking the existence of address. Error - {action_result.get_message()}"
+            )
             return action_result.get_status(), None
 
         return self._parse_existence_result(action_result, data_start, "address")
@@ -939,12 +1052,16 @@ class PanoramaUtils:
         data_start = len(action_result.get_data())
         status, _ = self._make_rest_call(data, action_result)
         if phantom.is_fail(status):
-            self._connector.debug_print(f"Error occur while checking the existence of tag. Error - {action_result.get_message()}")
+            self._connector.debug_print(
+                f"Error occur while checking the existence of tag. Error - {action_result.get_message()}"
+            )
             return action_result.get_status(), None
 
         return self._parse_existence_result(action_result, data_start, "tag")
 
-    def _update_security_policy(self, param, sec_policy_type, action_result, name=None, use_source=False):
+    def _update_security_policy(
+        self, param, sec_policy_type, action_result, name=None, use_source=False
+    ):
         """
         Perform any Policy updates on the xpath to the given Security Policy name
         Different updates are done on the xpath based on the given sec_policy_type.
@@ -952,7 +1069,10 @@ class PanoramaUtils:
         self._connector.debug_print("Start _update_security_policy")
         if param["policy_type"] not in consts.POLICY_TYPE_VALUE_LIST:
             return action_result.set_status(
-                phantom.APP_ERROR, consts.VALUE_LIST_VALIDATION_MESSAGE.format(consts.POLICY_TYPE_VALUE_LIST, "policy_type")
+                phantom.APP_ERROR,
+                consts.VALUE_LIST_VALIDATION_MESSAGE.format(
+                    consts.POLICY_TYPE_VALUE_LIST, "policy_type"
+                ),
             )
 
         # Check if policy is present or not
@@ -960,11 +1080,16 @@ class PanoramaUtils:
         action_result.set_data_size(0)
         if phantom.is_fail(status):
             return action_result.set_status(
-                phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format(self._connector.get_action_identifier(), action_result.get_message())
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format(
+                    self._connector.get_action_identifier(), action_result.get_message()
+                ),
             )
 
         if not policy_present:
-            return action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_POLICY_NOT_PRESENT_CONFIG_DONT_CREATE)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.PAN_ERROR_POLICY_NOT_PRESENT_CONFIG_DONT_CREATE
+            )
 
         if isinstance(policy_present, dict):
             disabled = policy_present.get("disabled")
@@ -982,7 +1107,10 @@ class PanoramaUtils:
             if policy_action:
                 policy_action = str(policy_action).strip().lower()
                 blocking_actions = {"deny", "drop", "reset-client", "reset-server", "reset-both"}
-                if sec_policy_type in (consts.SEC_POL_IP_TYPE, consts.SEC_POL_APP_TYPE) and policy_action not in blocking_actions:
+                if (
+                    sec_policy_type in (consts.SEC_POL_IP_TYPE, consts.SEC_POL_APP_TYPE)
+                    and policy_action not in blocking_actions
+                ):
                     return action_result.set_status(
                         phantom.APP_ERROR,
                         f"The policy '{param[consts.PAN_JSON_POLICY_NAME]}' has action '{policy_action}', which does not block traffic",
@@ -1007,14 +1135,22 @@ class PanoramaUtils:
             # Link the URL filtering with the name to the Profile settings of this policy
             element = consts.URL_PROF_SEC_POL_ELEM.format(url_prof_name=name)
         else:
-            return action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_CREATE_UNKNOWN_TYPE_SEC_POL)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.PAN_ERROR_CREATE_UNKNOWN_TYPE_SEC_POL
+            )
 
         status, rules_xpath = self._get_security_policy_xpath(param, action_result)
 
         if phantom.is_fail(status):
             return action_result.get_status()
 
-        data = {"type": "config", "action": "set", "key": self._key, "xpath": rules_xpath, "element": element}
+        data = {
+            "type": "config",
+            "action": "set",
+            "key": self._key,
+            "xpath": rules_xpath,
+            "element": element,
+        }
 
         status, response = self._make_rest_call(data, action_result)
         action_result.update_summary({"update_security_policy": response})
@@ -1086,23 +1222,36 @@ class PanoramaUtils:
         response_message = None
 
         if response is None:
-            return action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_REPLY_FORMAT_KEY_MISSING.format(key="response"))
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.PAN_ERROR_REPLY_FORMAT_KEY_MISSING.format(key="response")
+            )
 
         status = response.get("@status")
 
         if status is None:
-            return action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_REPLY_FORMAT_KEY_MISSING.format(key="response/status"))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_REPLY_FORMAT_KEY_MISSING.format(key="response/status"),
+            )
 
         code = response.get("@code")
-        error_msg = consts.PAN_ERROR_MESSAGE_FROM_CODE.get(code) if (code and code not in ["19", "20"]) else consts.PAN_CODE_NOT_PRESENT_MESSAGE
+        error_msg = (
+            consts.PAN_ERROR_MESSAGE_FROM_CODE.get(code)
+            if (code and code not in ["19", "20"])
+            else consts.PAN_CODE_NOT_PRESENT_MESSAGE
+        )
 
         if status == "success":
             response_message = consts.PAN_SUCCESS_REST_CALL_PASSED
             action_result.set_status(phantom.APP_SUCCESS)
             if code and code not in ["19", "20"]:
-                action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_REPLY_NOT_SUCCESS.format(status=error_msg))
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.PAN_ERROR_REPLY_NOT_SUCCESS.format(status=error_msg)
+                )
         else:
-            action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_REPLY_NOT_SUCCESS.format(status=error_msg))
+            action_result.set_status(
+                phantom.APP_ERROR, consts.PAN_ERROR_REPLY_NOT_SUCCESS.format(status=error_msg)
+            )
         if code is not None:
             response_message = f"{response_message} code: '{code}'"
 
@@ -1129,7 +1278,9 @@ class PanoramaUtils:
         """
         try:
             if state.get(consts.PAN_KEY_TOKEN):
-                state[consts.PAN_KEY_TOKEN] = encryption_helper.encrypt(state[consts.PAN_KEY_TOKEN], self._connector.get_asset_id())
+                state[consts.PAN_KEY_TOKEN] = encryption_helper.encrypt(
+                    state[consts.PAN_KEY_TOKEN], self._connector.get_asset_id()
+                )
         except Exception as e:
             self._connector.debug_print("Error occurred while encrypting the state file.", e)
             state = {"app_version": self._connector.get_app_json().get("app_version")}
@@ -1143,7 +1294,9 @@ class PanoramaUtils:
         """
         try:
             if state.get(consts.PAN_KEY_TOKEN):
-                state[consts.PAN_KEY_TOKEN] = encryption_helper.decrypt(state[consts.PAN_KEY_TOKEN], self._connector.get_asset_id())
+                state[consts.PAN_KEY_TOKEN] = encryption_helper.decrypt(
+                    state[consts.PAN_KEY_TOKEN], self._connector.get_asset_id()
+                )
         except Exception as e:
             self._connector.debug_print("Error occurred while decrypting the state file.", e)
             state = {"app_version": self._connector.get_app_json().get("app_version")}
@@ -1303,7 +1456,9 @@ class PanoramaUtils:
         temp_element = f"<{param_name}>{param_val}</{param_name}>"
         return status, temp_element
 
-    def _create_tag(self, connector, action_result, param, tags, comment=consts.TAG_COMMENT, color=None):
+    def _create_tag(
+        self, connector, action_result, param, tags, comment=consts.TAG_COMMENT, color=None
+    ):
         """Create tag based on provided parameters
 
         Args:
@@ -1327,7 +1482,9 @@ class PanoramaUtils:
                 connector.debug_print(f"Creating - {tag} tag...")
                 tag_status, tag_present = self._does_tag_exist(param, tag, action_result)
                 if phantom.is_fail(tag_status):
-                    connector.debug_print(f"Unable to determine whether tag - {tag} exists; aborting tag creation")
+                    connector.debug_print(
+                        f"Unable to determine whether tag - {tag} exists; aborting tag creation"
+                    )
                     return action_result.get_status(), None
                 if tag_present:
                     connector.debug_print(f"Tag - {tag} already present, Skipping creating tag...")
@@ -1374,44 +1531,83 @@ class PanoramaUtils:
         # Validation for device group parameter if present
         if param.get(consts.PAN_JSON_DEVICE_GRP):
             status = self._validate_string(
-                action_result, param[consts.PAN_JSON_DEVICE_GRP], " ".join(consts.PAN_JSON_DEVICE_GRP.split("_")), consts.MAX_DEVICE_GRP_NAME_LEN
+                action_result,
+                param[consts.PAN_JSON_DEVICE_GRP],
+                " ".join(consts.PAN_JSON_DEVICE_GRP.split("_")),
+                consts.MAX_DEVICE_GRP_NAME_LEN,
             )
             if phantom.is_fail(status):
                 return action_result.get_status()
 
         if param.get(consts.EDL_ADR_POLICY_NAME):
-            if not self._validate_string(action_result, param[consts.EDL_ADR_POLICY_NAME], consts.EDL_ADR_POLICY_NAME, consts.MAX_NAME_LEN):
+            if not self._validate_string(
+                action_result,
+                param[consts.EDL_ADR_POLICY_NAME],
+                consts.EDL_ADR_POLICY_NAME,
+                consts.MAX_NAME_LEN,
+            ):
                 return action_result.get_status()
 
         if param.get(consts.PAN_JSON_POLICY_NAME):
-            policy_names = [value.strip() for value in param.get(consts.PAN_JSON_POLICY_NAME).split(",") if value.strip()]
+            policy_names = [
+                value.strip()
+                for value in param.get(consts.PAN_JSON_POLICY_NAME).split(",")
+                if value.strip()
+            ]
             for policy_name in policy_names:
-                if not self._validate_string(action_result, policy_name, consts.PAN_JSON_POLICY_NAME, consts.MAX_NAME_LEN):
+                if not self._validate_string(
+                    action_result, policy_name, consts.PAN_JSON_POLICY_NAME, consts.MAX_NAME_LEN
+                ):
                     return action_result.get_status()
 
         if param.get("dst_device_group"):
-            if not self._validate_string(action_result, param["dst_device_group"], "dst device group", consts.MAX_DEVICE_GRP_NAME_LEN):
+            if not self._validate_string(
+                action_result,
+                param["dst_device_group"],
+                "dst device group",
+                consts.MAX_DEVICE_GRP_NAME_LEN,
+            ):
                 return action_result.get_status()
 
         if param.get(consts.PAN_JSON_DST):
-            if not self._validate_string(action_result, param[consts.PAN_JSON_DST], consts.PAN_JSON_DST, consts.MAX_NAME_LEN):
+            if not self._validate_string(
+                action_result, param[consts.PAN_JSON_DST], consts.PAN_JSON_DST, consts.MAX_NAME_LEN
+            ):
                 return action_result.get_status()
 
         if param.get(consts.PAN_JSON_URL):
             url_value = param[consts.PAN_JSON_URL]
-            if len(url_value) > 2048 or "'" in url_value or any(ord(character) < 32 for character in url_value):
-                return action_result.set_status(phantom.APP_ERROR, consts.VALIDATE_STRING_ERROR_MESSAGE.format(param_name=consts.PAN_JSON_URL))
+            if (
+                len(url_value) > 2048
+                or "'" in url_value
+                or any(ord(character) < 32 for character in url_value)
+            ):
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    consts.VALIDATE_STRING_ERROR_MESSAGE.format(param_name=consts.PAN_JSON_URL),
+                )
 
         if param.get(consts.PAN_JSON_APPLICATION):
-            if not self._validate_string(action_result, param[consts.PAN_JSON_APPLICATION], consts.PAN_JSON_APPLICATION, consts.MAX_NAME_LEN):
+            if not self._validate_string(
+                action_result,
+                param[consts.PAN_JSON_APPLICATION],
+                consts.PAN_JSON_APPLICATION,
+                consts.MAX_NAME_LEN,
+            ):
                 return action_result.get_status()
 
         # Validation for tag parameter if present
         if param.get(consts.PAN_JSON_TAGS):
-            tags = [value.strip() for value in param.get(consts.PAN_JSON_TAGS).split(",") if value.strip()]
+            tags = [
+                value.strip()
+                for value in param.get(consts.PAN_JSON_TAGS).split(",")
+                if value.strip()
+            ]
             if tags:
                 for tag in tags:
-                    status = self._validate_string(action_result, tag, consts.PAN_JSON_TAGS, consts.MAX_TAG_NAME_LEN)
+                    status = self._validate_string(
+                        action_result, tag, consts.PAN_JSON_TAGS, consts.MAX_TAG_NAME_LEN
+                    )
                     if phantom.is_fail(status):
                         return action_result.get_status()
         self._connector.debug_print("validated common parameters...")

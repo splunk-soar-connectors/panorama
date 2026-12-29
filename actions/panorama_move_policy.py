@@ -50,11 +50,15 @@ class MovePolicy(BaseAction):
         # validate policy type
         if curr_pre_post not in POLICY_TYPE_VALUE_LIST:
             return action_result.set_status(
-                phantom.APP_ERROR, VALUE_LIST_VALIDATION_MESSAGE.format(POLICY_TYPE_VALUE_LIST, PAN_JSON_POLICY_TYPE)
+                phantom.APP_ERROR,
+                VALUE_LIST_VALIDATION_MESSAGE.format(POLICY_TYPE_VALUE_LIST, PAN_JSON_POLICY_TYPE),
             )
 
         if dst_pre_post and dst_pre_post not in POLICY_TYPE_VALUE_LIST:
-            return action_result.set_status(phantom.APP_ERROR, VALUE_LIST_VALIDATION_MESSAGE.format(POLICY_TYPE_VALUE_LIST, "dst_pre_post"))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                VALUE_LIST_VALIDATION_MESSAGE.format(POLICY_TYPE_VALUE_LIST, "dst_pre_post"),
+            )
         if not dst_device_group:
             dst_device_group = curr_device_group
         if not dst_pre_post:
@@ -62,16 +66,26 @@ class MovePolicy(BaseAction):
 
         if where and where not in ["after", "before", "top", "bottom"]:
             return action_result.set_status(
-                phantom.APP_ERROR, VALUE_LIST_VALIDATION_MESSAGE.format(["after", "before", "top", "bottom"], PAN_JSON_WHERE)
+                phantom.APP_ERROR,
+                VALUE_LIST_VALIDATION_MESSAGE.format(
+                    ["after", "before", "top", "bottom"], PAN_JSON_WHERE
+                ),
             )
 
         if not where and not dst_pre_post and not dst_device_group:
-            return action_result.set_status(phantom.APP_ERROR, "either 'where' or 'dst_device group' or 'dst_pre_post' is required.")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "either 'where' or 'dst_device group' or 'dst_pre_post' is required.",
+            )
 
         if where and where in ["before", "after"] and not dst:
-            return action_result.set_status(phantom.APP_ERROR, 'dst is a required parameter for the entered value of "where"')
+            return action_result.set_status(
+                phantom.APP_ERROR, 'dst is a required parameter for the entered value of "where"'
+            )
 
-        status, policies = connector.util._element_prep(param_name="policy_name", param_val=policy_name, member=True)
+        status, policies = connector.util._element_prep(
+            param_name="policy_name", param_val=policy_name, member=True
+        )
 
         data = {
             "type": "config",
@@ -87,10 +101,14 @@ class MovePolicy(BaseAction):
 
             config_path = connector.util._get_config_xpath(param, "localhost.localdomain")
 
-            element = f'<selected-list><source xpath="{config_path}/{curr_pre_post}/security/rules">\
+            element = (
+                f'<selected-list><source xpath="{config_path}/{curr_pre_post}/security/rules">\
                 {policies}</source></selected-list><all-errors>no</all-errors>'
+            )
 
-            data.update({"type": "config", "action": "multi-move", "xpath": xpath, "element": element})
+            data.update(
+                {"type": "config", "action": "multi-move", "xpath": xpath, "element": element}
+            )
             if where:
                 data.update({"where": where, "dst": dst})
         else:
@@ -100,7 +118,11 @@ class MovePolicy(BaseAction):
                     "Moving multiple policies at a time is only possible if they have \
                                                 to be moved to a different device group or rule base",
                 )
-            param = {PAN_JSON_DEVICE_GRP: curr_device_group, PAN_JSON_POLICY_NAME: policy_name, PAN_JSON_POLICY_TYPE: curr_pre_post}
+            param = {
+                PAN_JSON_DEVICE_GRP: curr_device_group,
+                PAN_JSON_POLICY_NAME: policy_name,
+                PAN_JSON_POLICY_TYPE: curr_pre_post,
+            }
 
             result = connector.util._get_security_policy_xpath(param, action_result)
 
@@ -109,12 +131,16 @@ class MovePolicy(BaseAction):
             else:
                 return action_result.get_status()
 
-            data.update({"type": "config", "action": "move", "where": where, "dst": dst, "xpath": xpath})
+            data.update(
+                {"type": "config", "action": "move", "where": where, "dst": dst, "xpath": xpath}
+            )
         status, response = connector.util._make_rest_call(data, action_result)
         action_result.add_data(response)
         message = action_result.get_message()
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, PAN_ERROR_MESSAGE.format("Error Occurred: ", {message}))
+            return action_result.set_status(
+                phantom.APP_ERROR, PAN_ERROR_MESSAGE.format("Error Occurred: ", {message})
+            )
         if parameter.get("should_commit_changes", False):
             status = connector.util._commit_and_commit_all(parameter, action_result)
             if phantom.is_fail(status):

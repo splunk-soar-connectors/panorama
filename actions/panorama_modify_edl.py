@@ -65,14 +65,19 @@ class ModifyEdl(BaseAction):
 
         # check if there is no update in the values
         if all(item is None for item in param_data_list):
-            return action_result.set_status(phantom.APP_ERROR, "No values to update, please provide valid values to be updated"), ""
+            return action_result.set_status(
+                phantom.APP_ERROR, "No values to update, please provide valid values to be updated"
+            ), ""
 
         # get existing data of edl
         status = connector.util._get_edl_data(self._param, action_result)
 
         if phantom.is_fail(status):
             return action_result.set_status(
-                phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("modifying external dynamic list", action_result.get_message())
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format(
+                    "modifying external dynamic list", action_result.get_message()
+                ),
             ), ""
 
         existing_data = action_result.get_data()
@@ -84,7 +89,10 @@ class ModifyEdl(BaseAction):
         except Exception as e:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                consts.PAN_ERROR_MESSAGE.format("modifying external dynamic list", connector.util._get_error_message_from_exception(e)),
+                consts.PAN_ERROR_MESSAGE.format(
+                    "modifying external dynamic list",
+                    connector.util._get_error_message_from_exception(e),
+                ),
             ), ""
 
         if existing_data["@total-count"] == "0":
@@ -93,12 +101,22 @@ class ModifyEdl(BaseAction):
         existing_data = existing_data.get("entry")
 
         data_type_set = {"predefined-ip", "predefined-url", "ip", "domain", "url", "imsi", "imei"}
-        old_edl_list_type = next((data for data in existing_data["type"] if data in data_type_set), None)
+        old_edl_list_type = next(
+            (data for data in existing_data["type"] if data in data_type_set), None
+        )
 
         # fetch edl type if updated
         if edl_list_type:
             edl_list_type = consts.PAN_EDL_TYPES.get(edl_list_type.lower())
-            if edl_list_type not in ["predefined-ip", "predefined-url", "ip", "domain", "url", "imsi", "imei"]:
+            if edl_list_type not in [
+                "predefined-ip",
+                "predefined-url",
+                "ip",
+                "domain",
+                "url",
+                "imsi",
+                "imei",
+            ]:
                 return action_result.set_status(
                     phantom.APP_ERROR,
                     consts.PAN_ERROR_MESSAGE.format(
@@ -157,14 +175,20 @@ class ModifyEdl(BaseAction):
                             "Length of certificate profile for edl is over the limit, edl description can have 31 characters at max",
                         ),
                     ), ""
-                dict_for_xml["entry"]["type"][edl_list_type]["certificate-profile"] = certificate_profile
+                dict_for_xml["entry"]["type"][edl_list_type]["certificate-profile"] = (
+                    certificate_profile
+                )
             else:
-                certificate_profile = existing_data["type"][old_edl_list_type].get("certificate-profile")
+                certificate_profile = existing_data["type"][old_edl_list_type].get(
+                    "certificate-profile"
+                )
 
                 if isinstance(certificate_profile, dict):
                     certificate_profile = certificate_profile.get("#text")
                 if certificate_profile:
-                    dict_for_xml["entry"]["type"][edl_list_type]["certificate-profile"] = certificate_profile
+                    dict_for_xml["entry"]["type"][edl_list_type]["certificate-profile"] = (
+                        certificate_profile
+                    )
 
             valid_cfu_values = {"five-minute", "hourly", "weekly", "monthly", "daily"}
             old_check_for_updates = ""
@@ -180,15 +204,21 @@ class ModifyEdl(BaseAction):
                 # fetch data for recurring params
                 if old_check_for_updates in ["weekly", "monthly", "daily"]:
                     # fetch hour data from existing data
-                    old_hour = existing_data["type"][old_edl_list_type]["recurring"][old_check_for_updates].get("at")
+                    old_hour = existing_data["type"][old_edl_list_type]["recurring"][
+                        old_check_for_updates
+                    ].get("at")
 
                     if old_check_for_updates == "weekly":
                         # fetch day_of_week data from existing data
-                        old_day_of_week = existing_data["type"][old_edl_list_type]["recurring"][old_check_for_updates].get("day-of-week")
+                        old_day_of_week = existing_data["type"][old_edl_list_type]["recurring"][
+                            old_check_for_updates
+                        ].get("day-of-week")
 
                     elif old_check_for_updates == "monthly":
                         # fetch day_of_week data from existing data
-                        old_day_of_month = existing_data["type"][old_edl_list_type]["recurring"][old_check_for_updates].get("day-of-month")
+                        old_day_of_month = existing_data["type"][old_edl_list_type]["recurring"][
+                            old_check_for_updates
+                        ].get("day-of-month")
 
             # if user has not provided value for check_for_updates
             if not check_for_updates:
@@ -196,7 +226,8 @@ class ModifyEdl(BaseAction):
                     return action_result.set_status(
                         phantom.APP_ERROR,
                         consts.PAN_ERROR_MESSAGE.format(
-                            "modifying external dynamic list", "check_for_updates is a required key for the selected edl type"
+                            "modifying external dynamic list",
+                            "check_for_updates is a required key for the selected edl type",
                         ),
                     ), ""
                 check_for_updates = old_check_for_updates
@@ -215,7 +246,8 @@ class ModifyEdl(BaseAction):
                         return action_result.set_status(
                             phantom.APP_ERROR,
                             consts.PAN_ERROR_MESSAGE.format(
-                                "modifying external dynamic list", "hour is a required key for the selected check update time"
+                                "modifying external dynamic list",
+                                "hour is a required key for the selected check update time",
                             ),
                         ), ""
                     hour = old_hour
@@ -228,14 +260,18 @@ class ModifyEdl(BaseAction):
                     return action_result.set_status(
                         phantom.APP_ERROR,
                         consts.PAN_ERROR_MESSAGE.format(
-                            "modifying external dynamic list", "Invalid datatype for hour, hour must be integer and in range 00-23"
+                            "modifying external dynamic list",
+                            "Invalid datatype for hour, hour must be integer and in range 00-23",
                         ),
                     ), ""
 
                 if not (0 <= hour <= 23):
                     return action_result.set_status(
                         phantom.APP_ERROR,
-                        consts.PAN_ERROR_MESSAGE.format("modifying external dynamic list", "Invalid hour, hour must be in range 00-23"),
+                        consts.PAN_ERROR_MESSAGE.format(
+                            "modifying external dynamic list",
+                            "Invalid hour, hour must be in range 00-23",
+                        ),
                     ), ""
 
                 # Formatting time for query
@@ -248,14 +284,23 @@ class ModifyEdl(BaseAction):
                             return action_result.set_status(
                                 phantom.APP_ERROR,
                                 consts.PAN_ERROR_MESSAGE.format(
-                                    "modifying external dynamic list", "day_of_week is a required key for the selected check update time"
+                                    "modifying external dynamic list",
+                                    "day_of_week is a required key for the selected check update time",
                                 ),
                             ), ""
                         day_of_week = old_day_of_week
                         if isinstance(day_of_week, dict):
                             day_of_week = day_of_week.get("#text")
 
-                    if day_of_week not in ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]:
+                    if day_of_week not in [
+                        "monday",
+                        "tuesday",
+                        "wednesday",
+                        "thursday",
+                        "friday",
+                        "saturday",
+                        "sunday",
+                    ]:
                         return action_result.set_status(
                             phantom.APP_ERROR,
                             consts.PAN_ERROR_MESSAGE.format(
@@ -273,7 +318,8 @@ class ModifyEdl(BaseAction):
                             return action_result.set_status(
                                 phantom.APP_ERROR,
                                 consts.PAN_ERROR_MESSAGE.format(
-                                    "modifying external dynamic list", "day_of_month is a required key for the selected check update time"
+                                    "modifying external dynamic list",
+                                    "day_of_month is a required key for the selected check update time",
                                 ),
                             ), ""
                         day_of_month = old_day_of_month
@@ -294,7 +340,8 @@ class ModifyEdl(BaseAction):
                         return action_result.set_status(
                             phantom.APP_ERROR,
                             consts.PAN_ERROR_MESSAGE.format(
-                                "modifying external dynamic list", "Invalid day_of_month, day_of_month must be in range 1-31"
+                                "modifying external dynamic list",
+                                "Invalid day_of_month, day_of_month must be in range 1-31",
                             ),
                         ), ""
 
@@ -316,7 +363,8 @@ class ModifyEdl(BaseAction):
                 return action_result.set_status(
                     phantom.APP_ERROR,
                     consts.PAN_ERROR_MESSAGE.format(
-                        "modifying external dynamic list", "Invalid value for expand subdomain, the value can contain value either yes or no"
+                        "modifying external dynamic list",
+                        "Invalid value for expand subdomain, the value can contain value either yes or no",
                     ),
                 ), ""
 
@@ -334,9 +382,13 @@ class ModifyEdl(BaseAction):
             exception_list = [x.strip() for x in exception_list.split(",")]
             exception_list = list(filter(None, exception_list))
             if exception_list:
-                dict_for_xml["entry"]["type"][edl_list_type]["exception-list"] = {"member": exception_list}
+                dict_for_xml["entry"]["type"][edl_list_type]["exception-list"] = {
+                    "member": exception_list
+                }
         else:
-            exception_list = existing_data["type"][old_edl_list_type].get("exception-list", {}).get("member")
+            exception_list = (
+                existing_data["type"][old_edl_list_type].get("exception-list", {}).get("member")
+            )
 
             if exception_list:
                 list_data = []
@@ -349,7 +401,9 @@ class ModifyEdl(BaseAction):
                 elif isinstance(exception_list, dict):
                     list_data.append(exception_list.get("#text"))
 
-                dict_for_xml["entry"]["type"][edl_list_type]["exception-list"] = {"member": list_data}
+                dict_for_xml["entry"]["type"][edl_list_type]["exception-list"] = {
+                    "member": list_data
+                }
 
         # if its not shared group
         device_group = self._param["device_group"]
@@ -358,7 +412,8 @@ class ModifyEdl(BaseAction):
                 return action_result.set_status(
                     phantom.APP_ERROR,
                     consts.PAN_ERROR_MESSAGE.format(
-                        "modifying external dynamic list", "Invalid value for disable override, the value can contain value either yes or no"
+                        "modifying external dynamic list",
+                        "Invalid value for disable override, the value can contain value either yes or no",
                     ),
                 ), ""
 
@@ -394,13 +449,22 @@ class ModifyEdl(BaseAction):
 
         create_xpath = f"{consts.EDL_XPATH.format(config_xpath=connector.util._get_config_xpath(self._param))}/entry[@name='{edl_name}']"
 
-        data = {"type": "config", "action": "edit", "key": connector.util._key, "xpath": create_xpath, "element": element_xml_string}
+        data = {
+            "type": "config",
+            "action": "edit",
+            "key": connector.util._key,
+            "xpath": create_xpath,
+            "element": element_xml_string,
+        }
 
         status, response = connector.util._make_rest_call(data, action_result)
 
         action_result.update_summary({"modify_edl": response})
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("modify edl", action_result.get_message()))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format("modify edl", action_result.get_message()),
+            )
 
         connector.debug_print("fetching response msg")
         message = action_result.get_message()

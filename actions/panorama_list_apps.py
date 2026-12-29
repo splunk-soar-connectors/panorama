@@ -25,12 +25,20 @@ class ListApps(BaseAction):
         action_result = connector.add_action_result(ActionResult(dict(self._param)))
 
         # Add the address to the phantom address group
-        data = {"type": "config", "action": "get", "key": connector.util._key, "xpath": consts.APP_LIST_XPATH}
+        data = {
+            "type": "config",
+            "action": "get",
+            "key": connector.util._key,
+            "xpath": consts.APP_LIST_XPATH,
+        }
 
         status, _ = connector.util._make_rest_call(data, action_result)
         if phantom.is_fail(status):
             return action_result.set_status(
-                phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("retrieving list of application", action_result.get_message())
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format(
+                    "retrieving list of application", action_result.get_message()
+                ),
             )
 
         # Move things around, so that result data is an array of applications
@@ -39,7 +47,9 @@ class ListApps(BaseAction):
             result_data = result_data["application"]["entry"]
         except Exception as e:
             error = connector.util._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error occurred while processing response from server. {error}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error occurred while processing response from server. {error}"
+            )
 
         if isinstance(result_data, dict):
             result_data = [result_data]

@@ -65,7 +65,9 @@ class GetThreatPcap(BaseAction):
 
         return max_size_mb * 1024 * 1024
 
-    def _save_pcap_to_vault(self, connector, filename, response, max_size_bytes, container_id, action_result):
+    def _save_pcap_to_vault(
+        self, connector, filename, response, max_size_bytes, container_id, action_result
+    ):
         # Creating temporary directory and file
         temp_dir = None
         try:
@@ -78,7 +80,9 @@ class GetThreatPcap(BaseAction):
             file_path = os.path.join(temp_dir, filename)
 
             if os.path.dirname(os.path.realpath(file_path)) != os.path.realpath(temp_dir):
-                return action_result.set_status(phantom.APP_ERROR, "Invalid filename: must not contain path components"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Invalid filename: must not contain path components"
+                ), None
 
             with open(file_path, "wb") as file_obj:
                 total_size = 0
@@ -100,11 +104,15 @@ class GetThreatPcap(BaseAction):
                     file_obj.write(chunk)
 
             if not magic.startswith(PCAP_MAGIC_NUMBERS):
-                return action_result.set_status(phantom.APP_ERROR, "Panorama did not return a PCAP capture"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Panorama did not return a PCAP capture"
+                ), None
 
             # Adding pcap to vault
             connector.save_progress("Adding pcap to vault")
-            vault_status, vault_message, vault_id = phrules.vault_add(container_id, file_path, filename)
+            vault_status, vault_message, vault_id = phrules.vault_add(
+                container_id, file_path, filename
+            )
 
             if vault_status:
                 vault_details = {phantom.APP_JSON_VAULT_ID: vault_id, "file_name": filename}
@@ -114,7 +122,9 @@ class GetThreatPcap(BaseAction):
             connector.action_result.append_to_message(f". {vault_message}")
             return phantom.APP_ERROR, None
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, "Error while downloading or saving PCAP", e), None
+            return action_result.set_status(
+                phantom.APP_ERROR, "Error while downloading or saving PCAP", e
+            ), None
         finally:
             response.close()
             if temp_dir:
@@ -143,13 +153,17 @@ class GetThreatPcap(BaseAction):
             connector.debug_print(consts.PAN_ERROR_DEVICE_CONNECTIVITY, e)
             return (
                 action_result.set_status(
-                    phantom.APP_ERROR, consts.PAN_ERROR_DEVICE_CONNECTIVITY, connector.util._get_error_message_from_exception(e)
+                    phantom.APP_ERROR,
+                    consts.PAN_ERROR_DEVICE_CONNECTIVITY,
+                    connector.util._get_error_message_from_exception(e),
                 ),
                 None,
             )
         if not 200 <= response.status_code < 399:
             response.close()
-            return action_result.set_status(phantom.APP_ERROR, f"Unable to get PCAP: HTTP {response.status_code}"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Unable to get PCAP: HTTP {response.status_code}"
+            ), None
 
         content_length = response.headers.get("Content-Length")
         try:
@@ -180,11 +194,16 @@ class GetThreatPcap(BaseAction):
             datetime.strptime(search_time, "%Y/%m/%d %H:%M:%S")
         except ValueError as e:
             error = connector.util._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("fetching Threat PCAP", error))
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("fetching Threat PCAP", error)
+            )
         filename = os.path.basename(self._param.get("filename") or os.path.basename(str(pcap_id)))
         if not filename:
             return action_result.set_status(
-                phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("fetching Threat PCAP", "filename resolves to empty")
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format(
+                    "fetching Threat PCAP", "filename resolves to empty"
+                ),
             )
 
         data = {
@@ -202,12 +221,20 @@ class GetThreatPcap(BaseAction):
         # action_result.update_summary({'get_threat_pcap': response})
         if phantom.is_fail(status):
             return action_result.set_status(
-                phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("fetching Threat PCAP", action_result.get_message())
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format(
+                    "fetching Threat PCAP", action_result.get_message()
+                ),
             )
 
         connector.save_progress("Saving PCAP file in vault")
         ret_val, vault_details = self._save_pcap_to_vault(
-            connector, f"{filename}.pcap", response, max_size_bytes, connector.get_container_id(), action_result
+            connector,
+            f"{filename}.pcap",
+            response,
+            max_size_bytes,
+            connector.get_container_id(),
+            action_result,
         )
 
         if phantom.is_fail(ret_val):

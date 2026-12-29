@@ -28,15 +28,26 @@ class GetAddressGroup(BaseAction):
         address_group_name = self._param["name"]
 
         get_address_xpath = f"""{
-            consts.REF_ADDR_GRP_XPATH.format(config_xpath=connector.util._get_config_xpath(self._param), address_group_name=address_group_name)
+            consts.REF_ADDR_GRP_XPATH.format(
+                config_xpath=connector.util._get_config_xpath(self._param),
+                address_group_name=address_group_name,
+            )
         }"""
 
-        data = {"type": "config", "action": "get", "key": connector.util._key, "xpath": get_address_xpath}
+        data = {
+            "type": "config",
+            "action": "get",
+            "key": connector.util._key,
+            "xpath": get_address_xpath,
+        }
 
         status, _ = connector.util._make_rest_call(data, action_result)
         if phantom.is_fail(status):
             return action_result.set_status(
-                phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("reference address group", action_result.get_message())
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format(
+                    "reference address group", action_result.get_message()
+                ),
             )
 
         result_data = action_result.get_data().pop()
@@ -48,8 +59,12 @@ class GetAddressGroup(BaseAction):
             result_data = result_data.get("entry")
         except Exception as e:
             error = connector.util._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error occurred while processing response from server. {error}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error occurred while processing response from server. {error}"
+            )
 
         action_result.update_data([result_data])
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully fetched address group details")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully fetched address group details"
+        )

@@ -17,7 +17,12 @@ import phantom.app as phantom
 from phantom.action_result import ActionResult
 
 from actions import BaseAction
-from panorama_consts import PAN_ERROR_MESSAGE, PAN_JSON_POLICY_TYPE, POLICY_TYPE_VALUE_LIST, VALUE_LIST_VALIDATION_MESSAGE
+from panorama_consts import (
+    PAN_ERROR_MESSAGE,
+    PAN_JSON_POLICY_TYPE,
+    POLICY_TYPE_VALUE_LIST,
+    VALUE_LIST_VALIDATION_MESSAGE,
+)
 
 
 class DeletePolicy(BaseAction):
@@ -30,7 +35,8 @@ class DeletePolicy(BaseAction):
 
         if parameter[PAN_JSON_POLICY_TYPE].lower() not in POLICY_TYPE_VALUE_LIST:
             return action_result.set_status(
-                phantom.APP_ERROR, VALUE_LIST_VALIDATION_MESSAGE.format(POLICY_TYPE_VALUE_LIST, PAN_JSON_POLICY_TYPE)
+                phantom.APP_ERROR,
+                VALUE_LIST_VALIDATION_MESSAGE.format(POLICY_TYPE_VALUE_LIST, PAN_JSON_POLICY_TYPE),
             )
         else:
             parameter[PAN_JSON_POLICY_TYPE] = parameter[PAN_JSON_POLICY_TYPE].lower()
@@ -40,7 +46,9 @@ class DeletePolicy(BaseAction):
         status, response = connector.util._make_rest_call(data, action_result)
         message = action_result.get_message()
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, PAN_ERROR_MESSAGE.format("delete policy rule", message))
+            return action_result.set_status(
+                phantom.APP_ERROR, PAN_ERROR_MESSAGE.format("delete policy rule", message)
+            )
 
         action_result.add_data(response)
 

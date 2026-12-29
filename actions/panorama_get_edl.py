@@ -31,7 +31,10 @@ class GetEdl(BaseAction):
 
         if phantom.is_fail(status):
             return action_result.set_status(
-                phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("retrieving data of external dynamic list", action_result.get_message())
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format(
+                    "retrieving data of external dynamic list", action_result.get_message()
+                ),
             )
 
         connector.debug_print("fetching result data")
@@ -44,7 +47,9 @@ class GetEdl(BaseAction):
             result_data = result_data["entry"]
         except Exception as e:
             error = connector.util._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error occurred while processing response from server. {error}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error occurred while processing response from server. {error}"
+            )
 
         action_result.update_data([result_data])
 

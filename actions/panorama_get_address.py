@@ -29,11 +29,19 @@ class GetAddress(BaseAction):
 
         get_address_xpath = f"{consts.ADDRESS_XPATH.format(config_xpath=connector.util._get_config_xpath(self._param), name=address_name)}"
 
-        data = {"type": "config", "action": "get", "key": connector.util._key, "xpath": get_address_xpath}
+        data = {
+            "type": "config",
+            "action": "get",
+            "key": connector.util._key,
+            "xpath": get_address_xpath,
+        }
 
         status, _ = connector.util._make_rest_call(data, action_result)
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("reference address", action_result.get_message()))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format("reference address", action_result.get_message()),
+            )
 
         result_data = action_result.get_data().pop()
 
@@ -44,7 +52,9 @@ class GetAddress(BaseAction):
             result_data = result_data.get("entry")
         except Exception as e:
             error = connector.util._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error occurred while processing response from server. {error}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error occurred while processing response from server. {error}"
+            )
 
         action_result.update_data([result_data])
 

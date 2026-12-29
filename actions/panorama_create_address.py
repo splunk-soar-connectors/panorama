@@ -37,7 +37,8 @@ class CreateAddress(BaseAction):
 
         if address_ip_type not in consts.IP_ADD_TYPE.keys():
             return action_result.set_status(
-                phantom.APP_ERROR, f"Invalid ip_type parameter. Please select the valid ip address type FROM {consts.IP_ADD_TYPE.keys()}"
+                phantom.APP_ERROR,
+                f"Invalid ip_type parameter. Please select the valid ip address type FROM {consts.IP_ADD_TYPE.keys()}",
             ), ""
 
         xml_string = f"<{consts.IP_ADD_TYPE[address_ip_type]}>{address_ip}</{consts.IP_ADD_TYPE[address_ip_type]}>"
@@ -46,7 +47,9 @@ class CreateAddress(BaseAction):
         address_tags = self._param.get("tag", "")
         address_tags = [value.strip() for value in address_tags.split(",") if value.strip()]
         if address_tags:
-            tag_status, xml_tag_string = connector.util._create_tag(connector, action_result, self._param, address_tags)
+            tag_status, xml_tag_string = connector.util._create_tag(
+                connector, action_result, self._param, address_tags
+            )
             if phantom.is_fail(tag_status):
                 return action_result.get_status(), ""
             if xml_tag_string:
@@ -64,7 +67,8 @@ class CreateAddress(BaseAction):
                 return action_result.set_status(
                     phantom.APP_ERROR,
                     consts.PAN_ERROR_MESSAGE.format(
-                        "creating address", "Invalid value for expand disable override, the value can contain value either yes or no"
+                        "creating address",
+                        "Invalid value for expand disable override, the value can contain value either yes or no",
                     ),
                 ), ""
             xml_string += f"<disable-override>{disable_override}</disable-override>"
@@ -78,30 +82,47 @@ class CreateAddress(BaseAction):
         address_name = self._param["name"]
 
         # Check the given address already exist or not
-        check_status, address_present = connector.util._does_address_exist(self._param, action_result)
+        check_status, address_present = connector.util._does_address_exist(
+            self._param, action_result
+        )
         if phantom.is_fail(check_status):
             return action_result.set_status(
                 phantom.APP_ERROR,
-                consts.PAN_ERROR_MESSAGE.format("checking for an existing address", action_result.get_message()),
+                consts.PAN_ERROR_MESSAGE.format(
+                    "checking for an existing address", action_result.get_message()
+                ),
             )
         if address_present:
             connector.debug_print("Given address already exist...")
-            return action_result.set_status(phantom.APP_ERROR, f"{address_name} - address already exist")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"{address_name} - address already exist"
+            )
 
         create_xpath = f"{consts.ADDRESS_XPATH.format(config_xpath=connector.util._get_config_xpath(self._param), name=address_name)}"
 
-        xml_status, element_xml = self._generate_xml_string_for_address(connector=connector, action_result=action_result)
+        xml_status, element_xml = self._generate_xml_string_for_address(
+            connector=connector, action_result=action_result
+        )
 
         if phantom.is_fail(xml_status):
             return action_result.get_status()
 
-        data = {"type": "config", "action": "set", "key": connector.util._key, "xpath": create_xpath, "element": element_xml}
+        data = {
+            "type": "config",
+            "action": "set",
+            "key": connector.util._key,
+            "xpath": create_xpath,
+            "element": element_xml,
+        }
 
         status, response = connector.util._make_rest_call(data, action_result)
 
         action_result.update_summary({"create_address": response})
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("create address", action_result.get_message()))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format("create address", action_result.get_message()),
+            )
 
         message = action_result.get_message()
 

@@ -30,14 +30,19 @@ class BlockApplication(BaseAction):
         block_app = self._param[consts.PAN_JSON_APPLICATION]
 
         # Add the application name to Objects > Application Groups > Phantom App List for your device group
-        app_group_name = consts.BLOCK_APP_GROUP_NAME.format(device_group=self._param[consts.PAN_JSON_DEVICE_GRP])
+        app_group_name = consts.BLOCK_APP_GROUP_NAME.format(
+            device_group=self._param[consts.PAN_JSON_DEVICE_GRP]
+        )
         app_group_name = app_group_name[: consts.MAX_NODE_NAME_LEN].strip()
 
         data = {
             "type": "config",
             "action": "set",
             "key": connector.util._key,
-            "xpath": consts.APP_GRP_XPATH.format(config_xpath=connector.util._get_config_xpath(self._param), app_group_name=app_group_name),
+            "xpath": consts.APP_GRP_XPATH.format(
+                config_xpath=connector.util._get_config_xpath(self._param),
+                app_group_name=app_group_name,
+            ),
             "element": consts.APP_GRP_ELEM.format(app_name=block_app),
         }
 
@@ -46,17 +51,25 @@ class BlockApplication(BaseAction):
 
         if phantom.is_fail(status):
             return action_result.set_status(
-                phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("blocking application", action_result.get_message())
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format(
+                    "blocking application", action_result.get_message()
+                ),
             )
 
         connector.debug_print("fetching response data")
         message = action_result.get_message()
 
         if self._param.get("policy_name", ""):
-            status = connector.util._update_security_policy(self._param, consts.SEC_POL_APP_TYPE, action_result, app_group_name)
+            status = connector.util._update_security_policy(
+                self._param, consts.SEC_POL_APP_TYPE, action_result, app_group_name
+            )
             if phantom.is_fail(status):
                 return action_result.set_status(
-                    phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("blocking application", action_result.get_message())
+                    phantom.APP_ERROR,
+                    consts.PAN_ERROR_MESSAGE.format(
+                        "blocking application", action_result.get_message()
+                    ),
                 )
 
         if self._param.get("should_commit_changes", True):

@@ -48,7 +48,10 @@ class UnblockUrl(BaseAction):
         status, response = connector.util._make_rest_call(data, action_result)
         action_result.update_summary({"delete_url_from_block_list": response})
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, PAN_ERROR_MESSAGE.format("unblocking url", action_result.get_message()))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                PAN_ERROR_MESSAGE.format("unblocking url", action_result.get_message()),
+            )
 
         url_category_del_message = action_result.get_message()
 
@@ -57,7 +60,9 @@ class UnblockUrl(BaseAction):
             if phantom.is_fail(status):
                 return action_result.get_status()
 
-        return action_result.set_status(phantom.APP_SUCCESS, f"Response Received: {url_category_del_message}")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, f"Response Received: {url_category_del_message}"
+        )
 
     def _unblock_url_9_and_above(self, connector, action_result):
         # Add the block url, will create the url profile if not present
@@ -75,7 +80,10 @@ class UnblockUrl(BaseAction):
         status, response = connector.util._make_rest_call(data, action_result)
         action_result.update_summary({"delete_url_from_url_category": response})
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, PAN_ERROR_MESSAGE.format("unblocking url", action_result.get_message()))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                PAN_ERROR_MESSAGE.format("unblocking url", action_result.get_message()),
+            )
 
         block_list_del_message = action_result.get_message()
 
@@ -84,20 +92,27 @@ class UnblockUrl(BaseAction):
             if phantom.is_fail(status):
                 return action_result.get_status()
 
-        return action_result.set_status(phantom.APP_SUCCESS, f"Response Received: {block_list_del_message}")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, f"Response Received: {block_list_del_message}"
+        )
 
     def execute(self, connector):
         connector.debug_print("Removing the Blocked URL")
 
         action_result = connector.add_action_result(ActionResult(dict(self._param)))
 
-        status = connector.util._validate_xpath_text(action_result, self._param[PAN_JSON_URL], PAN_JSON_URL)
+        status = connector.util._validate_xpath_text(
+            action_result, self._param[PAN_JSON_URL], PAN_JSON_URL
+        )
         if phantom.is_fail(status):
             return action_result.get_status()
 
         status = connector.util._load_pan_version(action_result)
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, PAN_ERROR_MESSAGE.format("blocking url", action_result.get_message()))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                PAN_ERROR_MESSAGE.format("blocking url", action_result.get_message()),
+            )
 
         connector.debug_print("Getting major version of panorama")
         major_version = connector.util._get_pan_major_version()

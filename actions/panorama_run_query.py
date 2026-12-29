@@ -31,7 +31,8 @@ class RunQuery(BaseAction):
 
         if log_type not in consts.LOG_TYPE_VALUE_LIST:
             return action_result.set_status(
-                phantom.APP_ERROR, consts.VALUE_LIST_VALIDATION_MESSAGE.format(consts.LOG_TYPE_VALUE_LIST, "log_type")
+                phantom.APP_ERROR,
+                consts.VALUE_LIST_VALIDATION_MESSAGE.format(consts.LOG_TYPE_VALUE_LIST, "log_type"),
             )
 
         offset_range = self._param.get("range", f"1-{consts.MAX_QUERY_COUNT}")
@@ -43,23 +44,35 @@ class RunQuery(BaseAction):
             max_offset = int(spl_range[1].strip())
         except Exception as e:
             return action_result.set_status(
-                phantom.APP_ERROR, f"Given range has a bad format: {connector.util._get_error_message_from_exception(e)}"
+                phantom.APP_ERROR,
+                f"Given range has a bad format: {connector.util._get_error_message_from_exception(e)}",
             )
         offset_diff = max_offset - min_offset + 1
 
         if max_offset < min_offset:
-            return action_result.set_status(phantom.APP_ERROR, "The given range appears to have a larger number listed first.")
+            return action_result.set_status(
+                phantom.APP_ERROR, "The given range appears to have a larger number listed first."
+            )
 
         if min_offset <= 0:
-            return action_result.set_status(phantom.APP_ERROR, "The lower end of the range must be greater than zero (indexing starts at 1)")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "The lower end of the range must be greater than zero (indexing starts at 1)",
+            )
 
         if offset_diff > consts.MAX_QUERY_COUNT:
-            return action_result.set_status(phantom.APP_ERROR, f"The given range is too large. Maximum range is {consts.MAX_QUERY_COUNT}.")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"The given range is too large. Maximum range is {consts.MAX_QUERY_COUNT}.",
+            )
 
         direction = self._param.get("direction", "backward")
         if direction not in consts.DIRECTION_VALUE_LIST:
             return action_result.set_status(
-                phantom.APP_ERROR, consts.VALUE_LIST_VALIDATION_MESSAGE.format(consts.DIRECTION_VALUE_LIST, "direction")
+                phantom.APP_ERROR,
+                consts.VALUE_LIST_VALIDATION_MESSAGE.format(
+                    consts.DIRECTION_VALUE_LIST, "direction"
+                ),
             )
 
         data = {
@@ -76,7 +89,10 @@ class RunQuery(BaseAction):
         action_result.update_summary({"run_query": response})
 
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("running query", action_result.get_message()))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format("running query", action_result.get_message()),
+            )
 
         # Get the job id of the query call from the result_data, also pop it since we don't need it
         # to be in the action result
@@ -84,7 +100,8 @@ class RunQuery(BaseAction):
 
         if len(result_data) == 0:
             return action_result.set_status(
-                phantom.APP_ERROR, f"Error occurred while processing response. Details: {action_result.get_message()}"
+                phantom.APP_ERROR,
+                f"Error occurred while processing response. Details: {action_result.get_message()}",
             )
 
         result_data = result_data.pop(0)
@@ -95,7 +112,11 @@ class RunQuery(BaseAction):
 
         connector.debug_print("query job ID: ", job_id)
 
-        data = {"type": "op", "key": connector.util._key, "cmd": f"<show><query><result><id>{job_id}</id></result></query></show>"}
+        data = {
+            "type": "op",
+            "key": connector.util._key,
+            "cmd": f"<show><query><result><id>{job_id}</id></result></query></show>",
+        }
 
         for _ in range(consts.PAN_JOB_POLL_MAX_COUNT):
             status_action_result = ActionResult()
@@ -104,7 +125,8 @@ class RunQuery(BaseAction):
 
             if phantom.is_fail(status):
                 action_result.set_status(
-                    phantom.APP_ERROR, f"Error occurred while processing response. Details: {status_action_result.get_message()}"
+                    phantom.APP_ERROR,
+                    f"Error occurred while processing response. Details: {status_action_result.get_message()}",
                 )
                 return action_result.get_status()
 
@@ -123,7 +145,9 @@ class RunQuery(BaseAction):
                 action_result.update_summary({"finished_job": job})
                 break
             if job.get("status", "") not in ("PEND", "ACT"):
-                error_message = consts.PAN_ERROR_JOB_UNEXPECTED_STATUS.format(job_id=job_id, job_status=job.get("status", ""))
+                error_message = consts.PAN_ERROR_JOB_UNEXPECTED_STATUS.format(
+                    job_id=job_id, job_status=job.get("status", "")
+                )
                 connector.debug_print(error_message)
                 return action_result.set_status(phantom.APP_ERROR, error_message)
 

@@ -42,7 +42,10 @@ class DeleteEdl(BaseAction):
 
         action_result.update_summary({"delete_edl": response})
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("delete edl", action_result.get_message()))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format("delete edl", action_result.get_message()),
+            )
 
         connector.debug_print("fetching response msg")
         message = action_result.get_message()

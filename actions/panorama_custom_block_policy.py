@@ -45,11 +45,17 @@ class CustomBlockPolicy(BaseAction):
         parameter[PAN_JSON_OBJ_TYPE] = parameter[PAN_JSON_OBJ_TYPE].lower()
 
         if parameter[PAN_JSON_DIR] not in ["from", "to", "both"]:
-            return action_result.set_status(phantom.APP_ERROR, VALUE_LIST_VALIDATION_MESSAGE.format(["from", "to", "both"], PAN_JSON_DIR))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                VALUE_LIST_VALIDATION_MESSAGE.format(["from", "to", "both"], PAN_JSON_DIR),
+            )
 
         if parameter.get(PAN_JSON_OBJ_TYPE):
             if parameter.get(PAN_JSON_OBJ_TYPE).lower() not in OBJ_TYPE_VALUE_LIST:
-                return action_result.set_status(phantom.APP_ERROR, VALUE_LIST_VALIDATION_MESSAGE.format(OBJ_TYPE_VALUE_LIST, PAN_JSON_OBJ_TYPE))
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    VALUE_LIST_VALIDATION_MESSAGE.format(OBJ_TYPE_VALUE_LIST, PAN_JSON_OBJ_TYPE),
+                )
             else:
                 parameter[PAN_JSON_OBJ_TYPE] = parameter.get(PAN_JSON_OBJ_TYPE).lower()
 
@@ -84,7 +90,9 @@ class CustomBlockPolicy(BaseAction):
                     policy_parameter[PAN_JSON_DESTINATION_ADDRESS] = destination
                     policy_parameter["should_commit_changes"] = False
                     action_result.set_data_size(0)
-                    response = CreatePolicy(policy_parameter).execute(connector, action_result=action_result)
+                    response = CreatePolicy(policy_parameter).execute(
+                        connector, action_result=action_result
+                    )
                     if phantom.is_fail(response):
                         return response
 

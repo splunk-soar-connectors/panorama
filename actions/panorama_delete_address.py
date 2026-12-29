@@ -29,12 +29,20 @@ class DeleteAddress(BaseAction):
 
         get_address_xpath = f"{consts.ADDRESS_XPATH.format(config_xpath=connector.util._get_config_xpath(self._param), name=address_name)}"
 
-        data = {"type": "config", "action": "delete", "key": connector.util._key, "xpath": get_address_xpath}
+        data = {
+            "type": "config",
+            "action": "delete",
+            "key": connector.util._key,
+            "xpath": get_address_xpath,
+        }
 
         status, response = connector.util._make_rest_call(data, action_result)
         action_result.update_summary({"delete_address": response})
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("deleting address", action_result.get_message()))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format("deleting address", action_result.get_message()),
+            )
 
         message = action_result.get_message()
 

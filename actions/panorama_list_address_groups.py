@@ -30,14 +30,19 @@ class ListAddressGroup(BaseAction):
             "type": "config",
             "action": "get",
             "key": connector.util._key,
-            "xpath": consts.GET_ADDR_GRP_XPATH.format(config_xpath=connector.util._get_config_xpath(self._param)),
+            "xpath": consts.GET_ADDR_GRP_XPATH.format(
+                config_xpath=connector.util._get_config_xpath(self._param)
+            ),
         }
 
         status, _ = connector.util._make_rest_call(data, action_result)
 
         if phantom.is_fail(status):
             return action_result.set_status(
-                phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("retrieving list of address groups", action_result.get_message())
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format(
+                    "retrieving list of address groups", action_result.get_message()
+                ),
             )
 
         result_data = action_result.get_data().pop()
@@ -47,7 +52,9 @@ class ListAddressGroup(BaseAction):
                 return action_result.set_status(phantom.APP_ERROR, "No address group found")
         except Exception as e:
             error = connector.util._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error occurred while processing response from server. {error}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error occurred while processing response from server. {error}"
+            )
 
         if isinstance(result_data, dict):
             result_data = [result_data]

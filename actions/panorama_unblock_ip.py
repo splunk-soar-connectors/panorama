@@ -50,7 +50,9 @@ class UnblockIp(BaseAction):
         use_source = self._param.get(PAN_JSON_SOURCE_ADDRESS, PAN_DEFAULT_SOURCE_ADDRESS)
 
         if use_source:
-            block_ip_grp = BLOCK_IP_GROUP_NAME_SRC.format(device_group=self._param[PAN_JSON_DEVICE_GRP])
+            block_ip_grp = BLOCK_IP_GROUP_NAME_SRC.format(
+                device_group=self._param[PAN_JSON_DEVICE_GRP]
+            )
         else:
             block_ip_grp = BLOCK_IP_GROUP_NAME.format(device_group=self._param[PAN_JSON_DEVICE_GRP])
 
@@ -65,7 +67,10 @@ class UnblockIp(BaseAction):
         status, response = connector.util._make_rest_call(data, action_result)
         action_result.update_summary({"delete_ip_from_address_group": response})
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, PAN_ERROR_MESSAGE.format("unblocking ip", action_result.get_message()))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                PAN_ERROR_MESSAGE.format("unblocking ip", action_result.get_message()),
+            )
 
         message = action_result.get_message()
 

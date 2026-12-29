@@ -24,11 +24,11 @@ PAN_ERROR_INVALID_IP_FORMAT = "Invalid ip format"
 PAN_ERROR_DEVICE_CONNECTIVITY = "Error in connecting to device"
 PAN_ERROR_PARSE_POLICY_DATA = "Unable to parse security policy config"
 PAN_ERROR_NO_POLICY_ENTRIES_FOUND = "Could not find any security policies to update"
-PAN_ERROR_NO_ALLOW_POLICY_ENTRIES_FOUND = (
-    "Did not find any policies with an 'allow' action for device group '{dev_sys_value}' and type '{policy_type}'."
-)
+PAN_ERROR_NO_ALLOW_POLICY_ENTRIES_FOUND = "Did not find any policies with an 'allow' action for device group '{dev_sys_value}' and type '{policy_type}'."
 PAN_ERROR_NO_ALLOW_POLICY_ENTRIES_FOUND += "\nNeed atleast one such policy"
-PAN_ERROR_POLICY_NOT_PRESENT_CONFIG_DONT_CREATE = "Policy not found. Please verify that provided parameter values are correct"
+PAN_ERROR_POLICY_NOT_PRESENT_CONFIG_DONT_CREATE = (
+    "Policy not found. Please verify that provided parameter values are correct"
+)
 PAN_ERROR_NO_JOB_ID = "Could not find Job ID in response body"
 PAN_ERROR_MESSAGE = "Error occurred while {}. Details: {}"
 
@@ -37,7 +37,9 @@ PAN_PROG_GOT_REPLY = "Got reply, parsing..."
 PAN_PROG_PARSED_REPLY = "Done"
 PAN_PROG_COMMIT_PROGRESS = "Commit completed {progress}%"
 PAN_PROG_COMMIT_ALL_PROGRESS = "Commit on device group: {device_group} completed {progress}%"
-PAN_PROG_COMMIT_PROGRESS_PENDING = "Commit completed {progress}%, but still Pending on remote device"
+PAN_PROG_COMMIT_PROGRESS_PENDING = (
+    "Commit completed {progress}%, but still Pending on remote device"
+)
 
 PAN_JSON_DEVICE_GRP = "device_group"
 PAN_JSON_URL = "url"
@@ -65,7 +67,9 @@ BLOCK_IP_GROUP_NAME_SRC = "PhantomNtwrkSrcLst{device_group}"
 BLOCK_APP_GROUP_NAME = "Phantom App List for {device_group}"
 PHANTOM_ADDRESS_NAME = "Added By Phantom"
 PAN_DEV_GRP_SHARED = "shared"
-DEVICE_GRP_XPATH = "/config/devices/entry{formatted_device_entry_name}/device-group/entry[@name='{device_group}']"
+DEVICE_GRP_XPATH = (
+    "/config/devices/entry{formatted_device_entry_name}/device-group/entry[@name='{device_group}']"
+)
 VSYS_XPATH = "/config/device/entry/vsys/entry"
 
 SEC_POL_URL_TYPE = "URL"
@@ -99,7 +103,9 @@ SEC_POL_DEF_ELEMS += "<description>Created by Phantom for Panorama, please don't
 ACTION_NODE_DENY = "<action>deny</action>"
 ACTION_NODE_ALLOW = "<action>allow</action>"
 URL_PROF_SEC_POL_ELEM = "<profile-setting>"
-URL_PROF_SEC_POL_ELEM += "<profiles><url-filtering><member>{url_prof_name}</member></url-filtering></profiles>"
+URL_PROF_SEC_POL_ELEM += (
+    "<profiles><url-filtering><member>{url_prof_name}</member></url-filtering></profiles>"
+)
 URL_PROF_SEC_POL_ELEM += "</profile-setting>"
 
 IP_GRP_SEC_POL_ELEM = "<destination><member>{ip_group_name}</member></destination>"
@@ -148,7 +154,9 @@ TAG_CONTAINER_COMMENT = "Phantom Container ID"
 TAG_COLOR = "color7"
 TAG_XPATH = "{config_xpath}/tag"
 EDL_XPATH = "{config_xpath}/external-list"
-TAG_ELEM = "<entry name='{tag}'><color>{tag_color}</color><comments>{tag_comment}</comments></entry>"
+TAG_ELEM = (
+    "<entry name='{tag}'><color>{tag_color}</color><comments>{tag_comment}</comments></entry>"
+)
 
 START_TAG = "<entry name='{tag}'>"
 END_TAG = "</entry>"
@@ -159,25 +167,43 @@ ADDRESS_XPATH = "{config_xpath}/address/entry[@name='{name}']"
 APP_LIST_XPATH = "/config/predefined/application"
 COMMIT_ALL_DEV_GRP_DEV_CMD = "<commit-all><shared-policy>"
 COMMIT_ALL_DEV_GRP_DEV_CMD += "<device-group>"
-COMMIT_ALL_DEV_GRP_DEV_CMD += '<entry name="{device_group}"><devices><entry name="{dev_ser_num}"/></devices></entry>'
+COMMIT_ALL_DEV_GRP_DEV_CMD += (
+    '<entry name="{device_group}"><devices><entry name="{dev_ser_num}"/></devices></entry>'
+)
 COMMIT_ALL_DEV_GRP_DEV_CMD += "</device-group>"
 COMMIT_ALL_DEV_GRP_DEV_CMD += "</shared-policy></commit-all>"
 
 # Constants relating to value_list check
 POLICY_TYPE_VALUE_LIST = ["pre-rulebase", "post-rulebase"]
 RULE_TYPE_VALUE_LIST = ["universal", "intrazone", "interzone"]
-LOG_TYPE_VALUE_LIST = ["traffic", "url", "corr", "data", "threat", "config", "system", "hipmatch", "wildfire", "corr-categ", "corr-detail"]
+LOG_TYPE_VALUE_LIST = [
+    "traffic",
+    "url",
+    "corr",
+    "data",
+    "threat",
+    "config",
+    "system",
+    "hipmatch",
+    "wildfire",
+    "corr-categ",
+    "corr-detail",
+]
 DIRECTION_VALUE_LIST = ["backward", "forward"]
 VALUE_LIST_VALIDATION_MESSAGE = "Please provide valid input from {} in '{}' action parameter"
 
 DEFAULT_TIMEOUT = 30
 
 PAN_JOB_POLL_MAX_COUNT = 900
-PAN_ERROR_JOB_POLL_TIMEOUT = "Timed out waiting for job {job_id} to finish; the job never reported status 'FIN'"
+PAN_ERROR_JOB_POLL_TIMEOUT = (
+    "Timed out waiting for job {job_id} to finish; the job never reported status 'FIN'"
+)
 PAN_ERROR_JOB_UNEXPECTED_STATUS = "Job {job_id} reported unexpected status '{job_status}'; aborting instead of polling indefinitely"
 
 PAN_KEY_TOKEN = "key_token"
-PAN_ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+PAN_ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 
 PAN_EDL_TYPES = {
     "predefined ip list": "predefined-ip",
@@ -192,9 +218,13 @@ PAN_EDL_TYPES = {
 PAN_EDL_TYPES_STR = " The valid list types for EDL are : Predefined IP List, Predefined Url\
       List, IP List, Domain List, URL List, Subscriber Identity List, Equipment Identity List"
 
-PAN_EDL_CHECK_UPDATE_STR = "The valid values for check for update are : five-minute, hourly, daily, weekly, monthly"
+PAN_EDL_CHECK_UPDATE_STR = (
+    "The valid values for check for update are : five-minute, hourly, daily, weekly, monthly"
+)
 
-PAN_EDL_WEEK_DAY_STR = "The valid values for day are : monday, tuesday, wednesday, thursday, friday, saturday, sunday"
+PAN_EDL_WEEK_DAY_STR = (
+    "The valid values for day are : monday, tuesday, wednesday, thursday, friday, saturday, sunday"
+)
 
 # Constants related to Policy rule
 PAN_JSON_NAME = "policy_name"
@@ -250,10 +280,29 @@ SEC_POLICY_WITH_MEMBER = [
     "application",
     "category",
 ]
-CREATE_POL_REQ_PARAM_LIST = ["source_address", "destination_address", "source_zone", "destination_zone", "service", "application"]
+CREATE_POL_REQ_PARAM_LIST = [
+    "source_address",
+    "destination_address",
+    "source_zone",
+    "destination_zone",
+    "service",
+    "application",
+]
 WHERE_VALUE_LIST = ["after", "before", "top", "bottom"]
-ACTION_VALUE_LIST = ["allow", "deny", "drop", "reset client", "reset server", "reset both client and server"]
-IP_ADD_TYPE = {"ip netmask": "ip-netmask", "ip range": "ip-range", "ip wildcard mask": "ip-wildcard", "fqdn": "fqdn"}
+ACTION_VALUE_LIST = [
+    "allow",
+    "deny",
+    "drop",
+    "reset client",
+    "reset server",
+    "reset both client and server",
+]
+IP_ADD_TYPE = {
+    "ip netmask": "ip-netmask",
+    "ip range": "ip-range",
+    "ip wildcard mask": "ip-wildcard",
+    "fqdn": "fqdn",
+}
 
 param_mapping = {
     "rule_type": "rule-type",
@@ -300,6 +349,8 @@ PAN_ERROR_MESSAGE_FROM_CODE = {
 PAN_CODE_NOT_PRESENT_MESSAGE = "Unknown error returned from API"
 
 ADD_GRP_TYPE_VAL_LIST = ["static", "dynamic"]
-VALIDATE_STRING_ERROR_MESSAGE = "Invalid value provided for the {param_name} parameter. The name must start with a alphanumeric character and\
+VALIDATE_STRING_ERROR_MESSAGE = (
+    "Invalid value provided for the {param_name} parameter. The name must start with a alphanumeric character and\
      can contain alphanumeric characters, hyphen(-), underscore(_), dot(.) and spaces"
+)
 PAN_CODE_NOT_PRESENT_MESSAGE = "Unknown error returned from API"

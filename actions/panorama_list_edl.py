@@ -31,14 +31,19 @@ class ListEdl(BaseAction):
             "type": "config",
             "action": "get",
             "key": connector.util._key,
-            "xpath": consts.EDL_XPATH.format(config_xpath=connector.util._get_config_xpath(self._param)),
+            "xpath": consts.EDL_XPATH.format(
+                config_xpath=connector.util._get_config_xpath(self._param)
+            ),
         }
 
         status, _ = connector.util._make_rest_call(data, action_result)
 
         if phantom.is_fail(status):
             return action_result.set_status(
-                phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format(connector.get_action_identifier(), action_result.get_message())
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format(
+                    connector.get_action_identifier(), action_result.get_message()
+                ),
             )
 
         connector.debug_print("fetching result data")
@@ -47,10 +52,14 @@ class ListEdl(BaseAction):
         try:
             result_data = result_data["external-list"].get("entry")
             if not result_data:
-                return action_result.set_status(phantom.APP_ERROR, "No EDLs found in the device group")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "No EDLs found in the device group"
+                )
         except Exception as e:
             error = connector.util._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error occurred while processing response from server. {error}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error occurred while processing response from server. {error}"
+            )
 
         if isinstance(result_data, dict):
             result_data = [result_data]

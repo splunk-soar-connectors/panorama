@@ -51,7 +51,10 @@ class UnblockApplication(BaseAction):
         status, response = connector.util._make_rest_call(data, action_result)
         action_result.update_summary({"delete_application_from_application_group": response})
         if phantom.is_fail(status):
-            return action_result.set_status(phantom.APP_ERROR, PAN_ERROR_MESSAGE.format("unblocking application", action_result.get_message()))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                PAN_ERROR_MESSAGE.format("unblocking application", action_result.get_message()),
+            )
 
         connector.debug_print("fetching response msg")
         message = action_result.get_message()

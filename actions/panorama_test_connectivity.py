@@ -34,4 +34,6 @@ class TestConnectivityAction(BaseAction):
 
         connector.save_progress(consts.PAN_SUCCESS_TEST_CONNECTIVITY_PASSED)
 
-        return action_result.set_status(phantom.APP_SUCCESS, consts.PAN_SUCCESS_TEST_CONNECTIVITY_PASSED)
+        return action_result.set_status(
+            phantom.APP_SUCCESS, consts.PAN_SUCCESS_TEST_CONNECTIVITY_PASSED
+        )

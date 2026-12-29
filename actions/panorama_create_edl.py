@@ -30,15 +30,25 @@ class CreateEdl(BaseAction):
             return action_result.set_status(
                 phantom.APP_ERROR,
                 consts.PAN_ERROR_MESSAGE.format(
-                    "creating external dynamic list", "Length of source for edl is over the limit, edl source can have 255 characters at max"
+                    "creating external dynamic list",
+                    "Length of source for edl is over the limit, edl source can have 255 characters at max",
                 ),
             ), {}
 
-        if edl_list_type not in ["predefined-ip", "predefined-url", "ip", "domain", "url", "imsi", "imei"]:
+        if edl_list_type not in [
+            "predefined-ip",
+            "predefined-url",
+            "ip",
+            "domain",
+            "url",
+            "imsi",
+            "imei",
+        ]:
             return action_result.set_status(
                 phantom.APP_ERROR,
                 consts.PAN_ERROR_MESSAGE.format(
-                    "creating external dynamic list", f"Invalid list type for edl, please enter a valid list type. {consts.PAN_EDL_TYPES_STR}"
+                    "creating external dynamic list",
+                    f"Invalid list type for edl, please enter a valid list type. {consts.PAN_EDL_TYPES_STR}",
                 ),
             ), {}
 
@@ -93,14 +103,18 @@ class CreateEdl(BaseAction):
                     return action_result.set_status(
                         phantom.APP_ERROR,
                         consts.PAN_ERROR_MESSAGE.format(
-                            "creating external dynamic list", "Invalid datatype for hour, hour must be integer and in range 00-23"
+                            "creating external dynamic list",
+                            "Invalid datatype for hour, hour must be integer and in range 00-23",
                         ),
                     ), {}
 
                 if not (0 <= hour <= 23):
                     return action_result.set_status(
                         phantom.APP_ERROR,
-                        consts.PAN_ERROR_MESSAGE.format("creating external dynamic list", "Invalid hour, hour must be in range 00-23"),
+                        consts.PAN_ERROR_MESSAGE.format(
+                            "creating external dynamic list",
+                            "Invalid hour, hour must be in range 00-23",
+                        ),
                     ), {}
 
                 # Formatting time for query
@@ -108,7 +122,15 @@ class CreateEdl(BaseAction):
 
                 if check_for_updates == "weekly":
                     day_of_week = self._param.get("day_of_week", "Sunday").lower()
-                    if day_of_week not in ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]:
+                    if day_of_week not in [
+                        "monday",
+                        "tuesday",
+                        "wednesday",
+                        "thursday",
+                        "friday",
+                        "saturday",
+                        "sunday",
+                    ]:
                         return action_result.set_status(
                             phantom.APP_ERROR,
                             consts.PAN_ERROR_MESSAGE.format(
@@ -126,7 +148,8 @@ class CreateEdl(BaseAction):
                         return action_result.set_status(
                             phantom.APP_ERROR,
                             consts.PAN_ERROR_MESSAGE.format(
-                                "creating external dynamic list", "day_of_month is a required key for the selected check update time"
+                                "creating external dynamic list",
+                                "day_of_month is a required key for the selected check update time",
                             ),
                         ), {}
 
@@ -144,7 +167,8 @@ class CreateEdl(BaseAction):
                         return action_result.set_status(
                             phantom.APP_ERROR,
                             consts.PAN_ERROR_MESSAGE.format(
-                                "creating external dynamic list", "Invalid day_of_month, day_of_month must be in range 1-31"
+                                "creating external dynamic list",
+                                "Invalid day_of_month, day_of_month must be in range 1-31",
                             ),
                         ), {}
 
@@ -165,7 +189,8 @@ class CreateEdl(BaseAction):
                 return action_result.set_status(
                     phantom.APP_ERROR,
                     consts.PAN_ERROR_MESSAGE.format(
-                        "creating external dynamic list", "Invalid value for expand subdomain, the value can contain value either yes or no"
+                        "creating external dynamic list",
+                        "Invalid value for expand subdomain, the value can contain value either yes or no",
                     ),
                 ), {}
 
@@ -192,7 +217,10 @@ class CreateEdl(BaseAction):
         status = connector.util._get_edl_data(self._param, action_result)
         if phantom.is_success(status):
             return action_result.set_status(
-                phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("Creating external dynamic list", "EDL already exists")
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format(
+                    "Creating external dynamic list", "EDL already exists"
+                ),
             ), {}
 
         create_xpath = f"{consts.EDL_XPATH.format(config_xpath=connector.util._get_config_xpath(self._param))}/entry[@name='{edl_name}']"
@@ -225,14 +253,23 @@ class CreateEdl(BaseAction):
                 override_text = f"<disable-override>{disable_override}</disable-override>"
             element_xml = f"{element_xml}{override_text}"
 
-        data = {"type": "config", "action": "set", "key": connector.util._key, "xpath": create_xpath, "element": element_xml}
+        data = {
+            "type": "config",
+            "action": "set",
+            "key": connector.util._key,
+            "xpath": create_xpath,
+            "element": element_xml,
+        }
 
         status, response = connector.util._make_rest_call(data, action_result)
 
         action_result.update_summary({"create_edl": response})
         if phantom.is_fail(status):
             return action_result.set_status(
-                phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("creating external dynamic list", action_result.get_message())
+                phantom.APP_ERROR,
+                consts.PAN_ERROR_MESSAGE.format(
+                    "creating external dynamic list", action_result.get_message()
+                ),
             )
 
         connector.debug_print("fetching response msg")
