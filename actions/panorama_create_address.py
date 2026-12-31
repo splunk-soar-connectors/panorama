@@ -35,7 +35,7 @@ class CreateAddress(BaseAction):
         address_ip_type = self._param["type"].lower()
         address_ip = self._param["value"]
 
-        if address_ip_type not in consts.IP_ADD_TYPE.keys():
+        if address_ip_type not in consts.IP_ADD_TYPE:
             return action_result.set_status(
                 phantom.APP_ERROR,
                 f"Invalid ip_type parameter. Please select the valid ip address type FROM {consts.IP_ADD_TYPE.keys()}",
