@@ -1,7 +1,7 @@
 # Panorama
 
 Publisher: Splunk <br>
-Connector Version: 6.0.4 <br>
+Connector Version: 6.0.5 <br>
 Product Vendor: Palo Alto Networks <br>
 Product Name: Panorama <br>
 Minimum Product Version: 7.0.0
