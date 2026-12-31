@@ -1539,14 +1539,15 @@ class PanoramaUtils:
             if phantom.is_fail(status):
                 return action_result.get_status()
 
-        if param.get(consts.EDL_ADR_POLICY_NAME):
-            if not self._validate_string(
+        if param.get(consts.EDL_ADR_POLICY_NAME) and (
+            not self._validate_string(
                 action_result,
                 param[consts.EDL_ADR_POLICY_NAME],
                 consts.EDL_ADR_POLICY_NAME,
                 consts.MAX_NAME_LEN,
-            ):
-                return action_result.get_status()
+            )
+        ):
+            return action_result.get_status()
 
         if param.get(consts.PAN_JSON_POLICY_NAME):
             policy_names = [
@@ -1560,20 +1561,22 @@ class PanoramaUtils:
                 ):
                     return action_result.get_status()
 
-        if param.get("dst_device_group"):
-            if not self._validate_string(
+        if param.get("dst_device_group") and (
+            not self._validate_string(
                 action_result,
                 param["dst_device_group"],
                 "dst device group",
                 consts.MAX_DEVICE_GRP_NAME_LEN,
-            ):
-                return action_result.get_status()
+            )
+        ):
+            return action_result.get_status()
 
-        if param.get(consts.PAN_JSON_DST):
-            if not self._validate_string(
+        if param.get(consts.PAN_JSON_DST) and (
+            not self._validate_string(
                 action_result, param[consts.PAN_JSON_DST], consts.PAN_JSON_DST, consts.MAX_NAME_LEN
-            ):
-                return action_result.get_status()
+            )
+        ):
+            return action_result.get_status()
 
         if param.get(consts.PAN_JSON_URL):
             url_value = param[consts.PAN_JSON_URL]
@@ -1587,14 +1590,15 @@ class PanoramaUtils:
                     consts.VALIDATE_STRING_ERROR_MESSAGE.format(param_name=consts.PAN_JSON_URL),
                 )
 
-        if param.get(consts.PAN_JSON_APPLICATION):
-            if not self._validate_string(
+        if param.get(consts.PAN_JSON_APPLICATION) and (
+            not self._validate_string(
                 action_result,
                 param[consts.PAN_JSON_APPLICATION],
                 consts.PAN_JSON_APPLICATION,
                 consts.MAX_NAME_LEN,
-            ):
-                return action_result.get_status()
+            )
+        ):
+            return action_result.get_status()
 
         # Validation for tag parameter if present
         if param.get(consts.PAN_JSON_TAGS):

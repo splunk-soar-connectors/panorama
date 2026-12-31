@@ -222,11 +222,10 @@ class CreatePolicy(BaseAction):
         if not (
             (not element and phantom.is_fail(status))
             and (audit_comment or parameter.get(consts.PAN_JSON_DISABLE))
-        ):
-            if phantom.is_fail(status):
-                return action_result.set_status(
-                    phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("creating policy: ", message)
-                )
+        ) and phantom.is_fail(status):
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.PAN_ERROR_MESSAGE.format("creating policy: ", message)
+            )
         if audit_comment:
             status = connector.util._update_audit_comment(parameter, action_result)
             message1 = action_result.get_message()
