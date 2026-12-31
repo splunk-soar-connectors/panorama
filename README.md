@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 6.0.4 <br>
 Product Vendor: Palo Alto Networks <br>
 Product Name: Panorama <br>
-Minimum Product Version: 6.1.0
+Minimum Product Version: 7.0.0
 
 This app integrates with the Palo Alto Networks Panorama product to support several containment and investigative actions
 

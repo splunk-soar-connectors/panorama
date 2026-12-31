@@ -11,8 +11,8 @@
     "product_vendor": "Palo Alto Networks",
     "product_name": "Panorama",
     "product_version_regex": ".*",
-    "min_phantom_version": "6.1.0",
-    "python_version": "3.9, 3.13",
+    "min_phantom_version": "7.0.0",
+    "python_version": "3.13",
     "fips_compliant": true,
     "latest_tested_versions": [
         "On-prem panorama version 11.0.2 tested on October 17, 2023"
@@ -16369,9 +16369,6 @@
                 "input_file": "wheels/shared/xmltodict-0.12.0-py2.py3-none-any.whl"
             }
         ]
-    },
-    "pip39_dependencies": {
-        "wheel": []
     },
     "pip313_dependencies": {
         "wheel": []
