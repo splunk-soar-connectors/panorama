@@ -1,4 +1,4 @@
-# File: panorama_run_query.py
+# This source file is panorama_run_query.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #

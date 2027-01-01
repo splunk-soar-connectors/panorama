@@ -1,4 +1,4 @@
-# File: panorama_commit_changes.py
+# This source file is panorama_commit_changes.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #

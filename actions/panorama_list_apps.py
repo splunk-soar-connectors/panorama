@@ -1,4 +1,4 @@
-# File: panorama_list_apps.py
+# This source file is panorama_list_apps.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #

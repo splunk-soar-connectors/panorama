@@ -1,4 +1,4 @@
-# File: panorama_modify_address_group.py
+# This source file is panorama_modify_address_group.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #

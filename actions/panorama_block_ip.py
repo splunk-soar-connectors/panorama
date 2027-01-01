@@ -1,4 +1,4 @@
-# File: panorama_block_ip.py
+# This source file is panorama_block_ip.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #

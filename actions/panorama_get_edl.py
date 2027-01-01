@@ -1,4 +1,4 @@
-# File: panorama_get_edl.py
+# This source file is panorama_get_edl.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #

@@ -1,4 +1,4 @@
-# File: panorama_get_threat_pcap.py
+# This source file is panorama_get_threat_pcap.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -217,7 +217,6 @@ class GetThreatPcap(BaseAction):
 
         max_size_bytes = self._get_max_vault_attachment_size(connector)
         status, response = self._make_rest_download(connector, data, max_size_bytes, action_result)
-        # action_result.update_summary({'get_threat_pcap': response})
         if phantom.is_fail(status):
             return action_result.set_status(
                 phantom.APP_ERROR,

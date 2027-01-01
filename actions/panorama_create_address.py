@@ -1,4 +1,4 @@
-# File: panorama_create_address.py
+# This source file is panorama_create_address.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #

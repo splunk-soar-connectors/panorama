@@ -1,4 +1,4 @@
-# File: panorama_move_policy.py
+# This source file is panorama_move_policy.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #

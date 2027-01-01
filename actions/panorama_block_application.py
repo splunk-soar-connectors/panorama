@@ -1,4 +1,4 @@
-# File: panorama_block_application.py
+# This source file is panorama_block_application.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #

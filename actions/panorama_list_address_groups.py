@@ -1,4 +1,4 @@
-# File: panorama_list_address_groups.py
+# This source file is panorama_list_address_groups.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
