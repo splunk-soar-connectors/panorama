@@ -162,7 +162,7 @@ class RunQuery(BaseAction):
 
         try:
             action_result.update_summary({"num_logs": int(result_data["log"]["logs"]["@count"])})
-        except:
+        except BaseException:
             pass
 
         return phantom.APP_SUCCESS

@@ -608,7 +608,7 @@ class PanoramaUtils:
 
         try:
             device_groups = [x["@name"] for x in device_groups]
-        except:
+        except BaseException:
             device_groups = [device_groups["@name"]]
 
         # remove the data from action_result
